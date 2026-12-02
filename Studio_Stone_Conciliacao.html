@@ -590,8 +590,10 @@ function parseStone(raw){
     var band=String(r[ci['BANDEIRA']||3]||'').trim();
     var prod=String(r[ci['PRODUTO']||4]||'').trim();
     var hora=String(r[ci['DATA DA VENDA']||2]||'').substring(11,16);
+    var stId=String(r[ci['STONE ID']!==undefined?ci['STONE ID']:5]||'').trim();
     out.push({dt:parseDt(dtRaw),hora:hora,bandeira:band,produto:prod,
-      parcelas:parc,aut:aut,vb:vb,vl:vl,desc:desc||Math.round((vb-vl)*100)/100});
+      parcelas:parc,aut:aut,vb:vb,vl:vl,desc:desc||Math.round((vb-vl)*100)/100,
+      stone_id:stId});
   }
   return out;
 }
@@ -1139,31 +1141,46 @@ function exportarXLSX(pref){
       var nomes=pg?pg.nomes.slice(0,3).join(' | '):'A Identificar';
       var nParc=parseInt(s.parcelas)||1;
       var isDebito=s.produto&&s.produto.toLowerCase().indexOf('debit')>=0;
+      // Stone ID para observações (facilita busca no recebimento)
+      var stoneId=s.stoneId||s.stoneid||s.stone_id||'';
+      var contaStone=isMatriz?'Stone Matriz':'Stone Filial';
 
       if(item.st==='sem'){
-        // Sem par no Pacto - exportar com "A Identificar"
-        rowsPend.push([s.aut,nomes,s.vb,s.dt,'—','❓ Sem par no Pacto']);
+        // Sem par no Pacto → incluir no relatório como "A Identificar" (pedido Driely)
+        var dtPagSem=proxUtil(s.dt);
+        for(var p=1;p<=nParc;p++){
+          var diasVencSem=37+30*(p-1);
+          var dtVencSem=addDias(s.dt,diasVencSem);
+          var vlParcSem=Math.round(s.vb/nParc*100)/100;
+          var obsSem=(nParc>1?(p+'/'+nParc+' | '):'')+'A Identificar'+(stoneId?' | Stone ID: '+stoneId:'');
+          rows.push([isDebito?dtPagSem:dtVencSem, vlParcSem, 'A Identificar / Stone',
+            contaStone,'','',
+            'Cartão Antecipação', isMatriz?'Cartão - Matriz':'Cartão - Filial',
+            'A Identificar','','','', s.aut||'', obsSem, s.dt,'']);
+        }
+        rowsPend.push([s.aut, nomes, s.vb, s.dt,'—','❓ Sem par no Pacto']);
         return;
       }
 
       if(isDebito){
         var dtPag=proxUtil(s.dt);
-        rows.push([dtPag,s.vb,nomes+' / Stone',conta,'','','Cartão Antecipação',
-          isMatriz?'Cartão - Matriz':'Cartão - Filial',nomes,'','','',s.aut||'','Débito',s.dt,'']);
-        if(s.desc>0.01) rows.push([dtPag,-s.desc,nomes+' / Stone Taxa',conta,'','',
+        var obsD='Débito'+(stoneId?' | Stone ID: '+stoneId:'');
+        rows.push([dtPag,s.vb,nomes+' / Stone',contaStone,'','','Cartão Antecipação',
+          isMatriz?'Cartão - Matriz':'Cartão - Filial',nomes,'','','',s.aut||'',obsD,s.dt,'']);
+        if(s.desc>0.01) rows.push([dtPag,-s.desc,nomes+' / Stone Taxa',contaStone,'','',
           'Financeiras','Taxa Cartão',nomes,'','','',s.aut||'','Taxa débito',s.dt,'']);
       } else {
         // Crédito: usar datas reais do Stone Recebimentos se disponível
         if(item.parcelas&&item.parcelas.length){
           // Usar parcelas reais com datas de vencimento originais
           item.parcelas.forEach(function(p){
-            var obsParc=p.qtdParc>1?(p.parcNum+'/'+p.qtdParc):'';
+            var obsParc=(p.qtdParc>1?(p.parcNum+'/'+p.qtdParc):'')+(stoneId?' | Stone ID: '+stoneId:'');
             rows.push([p.dtVencOrig||p.dtVenc, p.vb,
-              nomes+' / Stone', conta,'','',
+              nomes+' / Stone', contaStone,'','',
               'Cartão Antecipação', isMatriz?'Cartão - Matriz':'Cartão - Filial',
               nomes,'','','', s.aut||'', obsParc, s.dt, '']);
             if(p.desc>0.01) rows.push([p.dtVencOrig||p.dtVenc, -p.desc,
-              nomes+' / Stone Taxa', conta,'','',
+              nomes+' / Stone Taxa', contaStone,'','',
               'Financeiras','Taxa Cartão', nomes,'','','', s.aut||'', obsParc, s.dt,'']);
           });
         } else {
@@ -1173,11 +1190,11 @@ function exportarXLSX(pref){
             var dtVenc=addDias(s.dt,diasVenc);
             var vlParc=Math.round(s.vb/nParc*100)/100;
             var txParc=Math.round(s.desc/nParc*100)/100;
-            var obsParc=nParc>1?(p+'/'+nParc):'';
-            rows.push([dtVenc,vlParc,nomes+' / Stone',conta,'','',
+            var obsParc=(nParc>1?(p+'/'+nParc):'')+(stoneId?' | Stone ID: '+stoneId:'');
+            rows.push([dtVenc,vlParc,nomes+' / Stone',contaStone,'','',
               'Cartão Antecipação',isMatriz?'Cartão - Matriz':'Cartão - Filial',
               nomes,'','','',s.aut||'',obsParc,s.dt,'']);
-            if(txParc>0.01) rows.push([dtVenc,-txParc,nomes+' / Stone Taxa',conta,'','',
+            if(txParc>0.01) rows.push([dtVenc,-txParc,nomes+' / Stone Taxa',contaStone,'','',
               'Financeiras','Taxa Cartão',nomes,'','','',s.aut||'',obsParc,s.dt,'']);
           }
         }
@@ -1212,13 +1229,14 @@ function exportarXLSX(pref){
     var dados2=DADOS_ENTRADAS[pref];
     if(!dados2||!dados2.length){alert('Rode a conferência primeiro.');return;}
     var rows2=[hdr];
+    var contaStone2=isMatriz?'Stone Matriz':'Stone Filial';
     dados2.forEach(function(item){
-      rows2.push([item.d1,item.rv.liq,unNome+' / Stone Antecipação',conta,'','',
+      rows2.push([item.d1,item.rv.liq,unNome+' / Stone Antecipação',contaStone2,'','',
         'Cartão Antecipação',isMatriz?'Cartão - Matriz':'Cartão - Filial',
         '','','','','','Vendas: '+item.diasVenda.join('+'),item.diasVenda[0]||item.d1,'']);
       item.diasVenda.forEach(function(dv){
         var g=item.rv.dt_vendas[dv];
-        if(g&&g.t>0.01) rows2.push([item.d1,-g.t,unNome+' / Stone Taxa',conta,'','',
+        if(g&&g.t>0.01) rows2.push([item.d1,-g.t,unNome+' / Stone Taxa',contaStone2,'','',
           'Financeiras','Taxa Cartão','','','','','','Venda: '+dv,dv,'']);
       });
     });
