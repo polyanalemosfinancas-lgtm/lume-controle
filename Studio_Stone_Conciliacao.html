@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lume Finanças · Conciliação Studio 360 — Stone</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--gold:#c9a84c;}
+
+:root{--navy:#0D2137;--navy2:#1a3450;--gold:#C9A84C;--gold-pale:#fdf8ee;--white:#fff;--gray:#f4f5f7;--muted:#6b7c93;--ok:#1a5c35;--ok-bg:#d7f5e3;--err:#8B0000;--err-bg:#FFD7D7;--warn:#7B5E00;--warn-bg:#FFF3CD;--div-bg:#FFE4B5;--azul:#1a3a8a;--azul-bg:#e8eeff;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--gray);color:#1a2535;min-height:100vh}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));padding:18px 32px;border-bottom:2px solid var(--gold);display:flex;align-items:center;gap:14px}
+.logo-mark{width:36px;height:36px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:17px;font-weight:900;color:var(--navy)}
+.logo-text h1{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:#fff}
+.logo-text span{font-size:10px;color:var(--gold);letter-spacing:2px;text-transform:uppercase}
+main{padding:22px 32px;max-width:1400px;margin:0 auto}
+.modulos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.modulo{background:#fff;border-radius:10px;padding:14px 16px;border:2px solid #e8ecf2;cursor:pointer;transition:all .2s}
+.modulo:hover{border-color:var(--gold)}
+.modulo.ativo{border-color:var(--navy);background:var(--navy)}
+.modulo-icon{font-size:18px;margin-bottom:4px}
+.modulo-nome{font-size:13px;font-weight:600;color:var(--navy)}
+.modulo.ativo .modulo-nome{color:var(--gold)}
+.modulo-desc{font-size:11px;color:var(--muted);margin-top:2px}
+.modulo.ativo .modulo-desc{color:rgba(255,255,255,.5)}
+.secao{display:none}.secao.ativa{display:block}
+.abas{display:flex;border-bottom:2px solid #e8ecf2;margin-bottom:16px}
+.aba{padding:9px 20px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);border:none;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;font-family:'DM Sans',sans-serif;transition:all .15s}
+.aba.ativa{color:var(--navy);border-bottom-color:var(--gold)}
+.painel{display:none}.painel.ativo{display:block}
+.up-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.up-card{background:#fff;border-radius:10px;padding:14px;border:2px dashed #d1d9e6;cursor:pointer;transition:all .2s;text-align:center}
+.up-card:hover{border-color:var(--gold);background:var(--gold-pale)}
+.up-card.ok{border-color:var(--ok);border-style:solid;background:#f0fdf5}
+.up-card input[type=file]{display:none}
+.tag{display:inline-block;background:var(--navy);color:var(--gold);font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:2px 7px;border-radius:20px;margin-bottom:6px}
+.tag.opc{background:#6b7c93}
+.up-icon{font-size:20px;margin-bottom:5px}
+.up-label{font-size:13px;font-weight:500;color:var(--navy)}
+.up-hint{font-size:11px;color:var(--muted);margin-top:2px}
+.up-card.ok .up-label{color:var(--ok)}
+.barra{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.btn{padding:9px 20px;border-radius:8px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;transition:all .15s}
+.btn-p{background:var(--navy);color:var(--gold)}.btn-p:hover{background:#1a3450}.btn-p:disabled{opacity:.4;cursor:not-allowed}
+.btn-s{background:#fff;color:var(--navy);border:1.5px solid #d1d9e6}.btn-s:hover{background:var(--gold-pale);border-color:var(--gold)}.btn-s:disabled{opacity:.4;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.stat{background:#fff;border-radius:9px;padding:12px 14px;border:1.5px solid #e8ecf2}
+.stat-l{font-size:11px;color:var(--muted);margin-bottom:3px;font-weight:500}
+.stat-v{font-size:21px;font-weight:700}
+.v-ok{color:var(--ok)}.v-err{color:var(--err)}.v-warn{color:var(--warn)}.v-az{color:var(--azul)}
+.filtros{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.filtros input{padding:6px 11px;border:1.5px solid #d1d9e6;border-radius:7px;font-size:12px;font-family:'DM Sans',sans-serif;width:220px;outline:none}
+.filtros input:focus{border-color:var(--navy)}
+.fb{padding:5px 13px;border-radius:20px;border:1.5px solid #d1d9e6;background:#fff;font-size:11px;font-weight:600;cursor:pointer;color:var(--muted);font-family:'DM Sans',sans-serif;transition:all .15s}
+.fb.on,.fb:hover{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.leg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+.leg-t{font-size:11px;font-weight:600;color:var(--muted);margin-right:4px}
+.lp{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.tbl-wrap{overflow-x:auto;border-radius:9px;border:1.5px solid #e8ecf2;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead tr{background:var(--navy)}
+thead th{padding:8px 10px;text-align:left;font-size:11px;font-weight:600;color:rgba(255,255,255,.8);white-space:nowrap;border-right:1px solid rgba(255,255,255,.07)}
+thead th:last-child{border-right:none}
+tbody tr{border-bottom:1px solid #f0f2f5}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{filter:brightness(.97)}
+tbody td{padding:7px 10px;vertical-align:middle}
+.r-ok{background:#f4fdf7}.r-warn{background:#fffcf0}.r-err{background:#fff4f4}.r-rec{background:#fff8f0}.r-pend{background:#fffde7}.r-tot{background:#f0f2f5;font-weight:700;border-top:2px solid #d1d9e6}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:700;white-space:nowrap}
+.b-ok{background:var(--ok-bg);color:var(--ok)}.b-warn{background:var(--warn-bg);color:var(--warn)}.b-div{background:var(--div-bg);color:#7B3F00}.b-err{background:var(--err-bg);color:var(--err)}.b-az{background:var(--azul-bg);color:var(--azul)}.b-rec{background:#fff8f0;color:#7B3F00;border:1px solid var(--gold)}
+.mono{font-family:'Courier New',monospace;font-size:11px}
+.dt{font-size:11px;color:var(--muted);cursor:pointer;text-decoration:underline;background:none;border:none;font-family:inherit}
+.det-row{display:none}.det-row.open{display:table-row}
+.det-td{padding:8px 12px 12px 26px;background:#fafbfc;border-bottom:1px solid #f0f2f5}
+.det-g{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 12px;font-size:11px}
+.di{display:flex;flex-direction:column;gap:1px}
+.di b{font-size:10px;color:#aaa;font-weight:600;text-transform:uppercase}
+.foot{background:var(--navy);color:#fff;padding:8px 14px;display:flex;gap:18px;flex-wrap:wrap;font-size:12px;border-radius:0 0 8px 8px}
+.foot span{opacity:.6}.foot b{font-size:14px}
+.info{background:var(--gold-pale);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:9px 13px;font-size:12px;color:#5a4200;margin-bottom:12px;line-height:1.6}
+.info strong{color:var(--navy)}
+.empty{text-align:center;padding:50px 20px;color:#bbb}
+.empty-icon{font-size:40px;margin-bottom:10px}
+.sp-t{font-size:12px;font-weight:700;color:var(--err);margin:14px 0 8px}
+/* Tabela interna no detalhe */
+.sub-tbl{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+.sub-tbl th{padding:4px 8px;background:#f0f2f5;text-align:left;font-weight:600;color:var(--muted)}
+.sub-tbl td{padding:4px 8px;border-top:1px solid #f0f2f5}
+.sub-tbl tr:last-child td{font-weight:700;background:#f0f2f5}
+</style>
+<style>
+/* Studio overrides */
+.brand-bar{background:linear-gradient(135deg,#0a1630,#142247);border-bottom:3px solid var(--gold);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.brand-name{font-family:system-ui,sans-serif;font-size:17px;font-weight:800;color:var(--gold)}
+.brand-sub{font-size:10px;color:#7a90b8;text-transform:uppercase;letter-spacing:.8px}
+.unidade-sel{display:flex;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:4px}
+.un-btn{font-size:12px;font-weight:700;padding:5px 16px;border-radius:20px;border:none;cursor:pointer;transition:all .2s;color:#7a90b8;background:transparent;font-family:system-ui,sans-serif}
+.un-btn:hover{color:#f7f4ee}
+.un-btn.ativa{background:var(--gold);color:#0d1b3e}
+#periodo-label{font-family:monospace;font-size:11px;color:#7a90b8;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:4px 12px;border-radius:16px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="brand-bar">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div style="width:36px;height:36px;background:var(--gold);border-radius:8px;display:grid;place-items:center;font-size:18px">🏋️</div>
+    <div>
+      <div class="brand-name">Studio 360 Fit — Stone</div>
+      <div class="brand-sub">Conciliação de Cartões</div>
+    </div>
+  </div>
+  <div class="unidade-sel">
+    <button class="un-btn ativa" id="un-m" onclick="trocarUnidade('m')">Studio Matriz</button>
+    <button class="un-btn" id="un-f" onclick="trocarUnidade('f')">Studio Filial</button>
+  </div>
+  <div id="periodo-label">Aguardando arquivos</div>
+</div>
+
+<!-- NAV MÓDULOS -->
+<div class="nav" id="nav-main">
+  <button class="modulo ativo" id="mod-vendas" onclick="trocarMod('vendas')">💳 Conciliação de Vendas</button>
+  <button class="modulo" id="mod-entradas" onclick="trocarMod('entradas')">📥 Conferência de Entradas D+1</button>
+</div>
+
+<!-- SEÇÃO VENDAS -->
+<div class="secao ativa" id="sec-vendas">
+  <div class="abas">
+    <button class="aba ativa" id="aba-vm" onclick="trocarAba('v','m')">🏋️ Studio Matriz</button>
+    <button class="aba" id="aba-vf" onclick="trocarAba('v','f')">🏋️ Studio Filial</button>
+  </div>
+
+  <!-- Matriz Vendas -->
+  <div class="painel ativo" id="pv-m">
+    <div class="info"><strong>Studio Matriz:</strong> carregue o <strong>Gestão de Recebíveis (Pacto)</strong> e o <strong>Relatório de Vendas Stone</strong>. O sistema agrupa por autorização e cruza por <strong>valor + data</strong>.</div>
+    <div class="up-grid" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="up-card" id="c-vm-p" onclick="document.getElementById('i-vm-p').click()">
+        <input type="file" id="i-vm-p" accept=".xls,.xlsx,.csv" onchange="carregarArq(event,'vm','pacto')">
+        <div class="tag">Pacto</div><div class="up-icon">📋</div>
+        <div class="up-label">Gestão de Recebíveis</div>
+        <div class="up-hint">GestaoRecebiveis · XLS / XLSX</div>
+      </div>
+      <div class="up-card" id="c-vm-s" onclick="document.getElementById('i-vm-s').click()">
+        <input type="file" id="i-vm-s" accept=".xls,.xlsx,.csv" onchange="carregarArq(event,'vm','stone')">
+        <div class="tag">Stone</div><div class="up-icon">💳</div>
+        <div class="up-label">Vendas Stone</div>
+        <div class="up-hint">Relatório de vendas · XLSX</div>
+      </div>
+      <div class="up-card" id="c-vm-rec" onclick="document.getElementById('i-vm-rec').click()">
+        <input type="file" id="i-vm-rec" accept=".xls,.xlsx,.csv" onchange="carregarArq(event,'vm','rec')">
+        <div class="tag tag-opt">Stone (opcional)</div><div class="up-icon">📊</div>
+        <div class="up-label">Recebimentos Stone</div>
+        <div class="up-hint">recebimentos_matriz.csv · parcelas reais</div>
+      </div>
+    </div>
+    <div class="barra">
+      <button class="btn btn-p" id="btn-vm" onclick="rodarVendas('m')" disabled>▶ Conciliar Matriz</button>
+      <button class="btn btn-s" id="exp-vm" onclick="exportarXLSX('vm')" disabled>⬇ Exportar Meu Dinheiro</button>
+      <button class="btn btn-s" onclick="limpar('vm')">✕ Limpar</button>
+    </div>
+    <div id="res-vm"><div class="empty"><div class="empty-icon">💳</div>Carregue os dois arquivos para iniciar</div></div>
+  </div>
+
+  <!-- Filial Vendas -->
+  <div class="painel" id="pv-f">
+    <div class="info"><strong>Studio Filial:</strong> mesma lógica da Matriz. Carregue o <strong>Gestão de Recebíveis (Pacto)</strong> e o <strong>Relatório de Vendas Stone</strong> da Filial.</div>
+    <div class="up-grid" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="up-card" id="c-vf-p" onclick="document.getElementById('i-vf-p').click()">
+        <input type="file" id="i-vf-p" accept=".xls,.xlsx,.csv" onchange="carregarArq(event,'vf','pacto')">
+        <div class="tag">Pacto</div><div class="up-icon">📋</div>
+        <div class="up-label">Gestão de Recebíveis</div>
+        <div class="up-hint">GestaoRecebiveis · XLS / XLSX</div>
+      </div>
+      <div class="up-card" id="c-vf-s" onclick="document.getElementById('i-vf-s').click()">
+        <input type="file" id="i-vf-s" accept=".xls,.xlsx,.csv" onchange="carregarArq(event,'vf','stone')">
+        <div class="tag">Stone</div><div class="up-icon">💳</div>
+        <div class="up-label">Vendas Stone</div>
+        <div class="up-hint">Relatório de vendas · XLSX</div>
+      </div>
+      <div class="up-card" id="c-vf-rec" onclick="document.getElementById('i-vf-rec').click()">
+        <input type="file" id="i-vf-rec" accept=".xls,.xlsx,.csv" onchange="carregarArq(event,'vf','rec')">
+        <div class="tag tag-opt">Stone (opcional)</div><div class="up-icon">📊</div>
+        <div class="up-label">Recebimentos Stone</div>
+        <div class="up-hint">recebimentos_filial.csv · parcelas reais</div>
+      </div>
+    </div>
+    <div class="barra">
+      <button class="btn btn-p" id="btn-vf" onclick="rodarVendas('f')" disabled>▶ Conciliar Filial</button>
+      <button class="btn btn-s" id="exp-vf" onclick="exportarXLSX('vf')" disabled>⬇ Exportar Meu Dinheiro</button>
+      <button class="btn btn-s" onclick="limpar('vf')">✕ Limpar</button>
+    </div>
+    <div id="res-vf"><div class="empty"><div class="empty-icon">💳</div>Carregue os dois arquivos para iniciar</div></div>
+  </div>
+</div>
+
+<!-- SEÇÃO ENTRADAS -->
+<div class="secao" id="sec-entradas">
+  <div class="abas">
+    <button class="aba ativa" id="aba-em" onclick="trocarAba('e','m')">🏋️ Studio Matriz</button>
+    <button class="aba" id="aba-ef" onclick="trocarAba('e','f')">🏋️ Studio Filial</button>
+  </div>
+
+  <!-- Matriz Entradas -->
+  <div class="painel ativo" id="pe-m">
+    <div class="info"><strong>Antecipação D+1 (Matriz):</strong> venda dia D → recebível vence em D+1 → entra no extrato como <strong>"Transferência entre contas Stone"</strong> → lançado na Pacto como <strong>compensação</strong> nesse mesmo D+1. Carregue os 3 arquivos.</div>
+    <div class="up-grid" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="up-card" id="c-em-r" onclick="document.getElementById('i-em-r').click()">
+        <input type="file" id="i-em-r" accept=".xls,.xlsx,.csv" onchange="carregarArq(event,'em','rec')">
+        <div class="tag">Stone</div><div class="up-icon">📊</div>
+        <div class="up-label">Recebível de Cartão</div>
+        <div class="up-hint">DATA DE VENCIMENTO + VALOR LÍQUIDO</div>
+      </div>
+      <div class="up-card" id="c-em-e" onclick="document.getElementById('i-em-e').click()">
+        <input type="file" id="i-em-e" accept=".xls,.xlsx,.csv" onchange="carregarArq(event,'em','ext')">
+        <div class="tag">Stone</div><div class="up-icon">🏦</div>
+        <div class="up-label">Extrato Stone</div>
+        <div class="up-hint">Transferência entre contas Stone</div>
+      </div>
+      <div class="up-card" id="c-em-pac" onclick="document.getElementById('i-em-pac').click()">
+        <input type="file" id="i-em-pac" accept=".xls,.xlsx,.csv" onchange="carregarArq(event,'em','pac')">
+        <div class="tag tag-opt">Pacto (opcional)</div><div class="up-icon">📋</div>
+        <div class="up-label">Gestão de Recebíveis</div>
+        <div class="up-hint">Para confirmar compensação</div>
+      </div>
+    </div>
+    <div class="barra">
+      <button class="btn btn-p" id="btn-em" onclick="rodarEntradas('m')" disabled>▶ Conferir Entradas Matriz</button>
+      <button class="btn btn-s" id="exp-em" onclick="exportarXLSX('em')" disabled>⬇ Exportar Meu Dinheiro</button>
+      <button class="btn btn-s" onclick="limpar('em')">✕ Limpar</button>
+    </div>
+    <div id="res-em"><div class="empty"><div class="empty-icon">📥</div>Carregue Recebível + Extrato para iniciar</div></div>
+  </div>
+
+  <!-- Filial Entradas -->
+  <div class="painel" id="pe-f">
+    <div class="info"><strong>Antecipação D+1 (Filial):</strong> mesma lógica da Matriz. Carregue os arquivos da Filial.</div>
+    <div class="up-grid" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="up-card" id="c-ef-r" onclick="document.getElementById('i-ef-r').click()">
+        <input type="file" id="i-ef-r" accept=".xls,.xlsx,.csv" onchange="carregarArq(event,'ef','rec')">
+        <div class="tag">Stone</div><div class="up-icon">📊</div>
+        <div class="up-label">Recebível de Cartão</div>
+        <div class="up-hint">DATA DE VENCIMENTO + VALOR LÍQUIDO</div>
+      </div>
+      <div class="up-card" id="c-ef-e" onclick="document.getElementById('i-ef-e').click()">
+        <input type="file" id="i-ef-e" accept=".xls,.xlsx,.csv" onchange="carregarArq(event,'ef','ext')">
+        <div class="tag">Stone</div><div class="up-icon">🏦</div>
+        <div class="up-label">Extrato Stone</div>
+        <div class="up-hint">Transferência entre contas Stone</div>
+      </div>
+      <div class="up-card" id="c-ef-pac" onclick="document.getElementById('i-ef-pac').click()">
+        <input type="file" id="i-ef-pac" accept=".xls,.xlsx,.csv" onchange="carregarArq(event,'ef','pac')">
+        <div class="tag tag-opt">Pacto (opcional)</div><div class="up-icon">📋</div>
+        <div class="up-label">Gestão de Recebíveis</div>
+        <div class="up-hint">Para confirmar compensação</div>
+      </div>
+    </div>
+    <div class="barra">
+      <button class="btn btn-p" id="btn-ef" onclick="rodarEntradas('f')" disabled>▶ Conferir Entradas Filial</button>
+      <button class="btn btn-s" id="exp-ef" onclick="exportarXLSX('ef')" disabled>⬇ Exportar Meu Dinheiro</button>
+      <button class="btn btn-s" onclick="limpar('ef')">✕ Limpar</button>
+    </div>
+    <div id="res-ef"><div class="empty"><div class="empty-icon">📥</div>Carregue Recebível + Extrato para iniciar</div></div>
+  </div>
+</div>
+
+<script>
+// Studio 360 Stone — adaptado de InPlace
+
+/* ── STATE ─────────────────────────────────────────────── */
+var A={}, CSV={};
+var DADOS_VENDAS={};
+var DADOS_ENTRADAS={};
+
+/* ── UTILITÁRIOS ───────────────────────────────────────── */
+function num(v){
+  if(v===null||v===undefined||v==='') return 0;
+  var s=String(v).replace(/R\$\s*/g,'').replace(/\s/g,'');
+  if(s.indexOf(',')>-1&&s.indexOf('.')>-1) s=s.replace(/\./g,'').replace(',','.');
+  else if(s.indexOf(',')>-1) s=s.replace(',','.');
+  return Math.round((parseFloat(s.replace(/[^0-9.\-]/g,''))||0)*100)/100;
+}
+function moeda(v){ return 'R$ '+Math.abs(num(v)).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function parseDt(v){
+  if(!v&&v!==0) return '';
+  if(v instanceof Date) return ('0'+v.getDate()).slice(-2)+'/'+('0'+(v.getMonth()+1)).slice(-2)+'/'+v.getFullYear();
+  var s=String(v).trim();
+  // dd/mm/yyyy (4 dígitos)
+  var m=s.match(/(\d{2})\/(\d{2})\/(\d{4})/); if(m) return m[1]+'/'+m[2]+'/'+m[3];
+  // dd/mm/yy (2 dígitos) — Pacto usa esse formato: "03/09/26 16:39"
+  var m2=s.match(/(\d{2})\/(\d{2})\/(\d{2})/); if(m2) return m2[1]+'/'+m2[2]+'/'+(parseInt(m2[3])<50?'20':'19')+m2[3];
+  // yyyy-mm-dd
+  var m3=s.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m3) return m3[3]+'/'+m3[2]+'/'+m3[1];
+  // número serial Excel
+  if(/^\d{5}$/.test(s)){var d=new Date(Math.round((parseFloat(s)-25569)*864e5));return ('0'+d.getUTCDate()).slice(-2)+'/'+('0'+(d.getUTCMonth()+1)).slice(-2)+'/'+d.getUTCFullYear();}
+  return s.substring(0,10);
+}
+function dtMs(s){var p=String(s||'').split('/');return p.length<3?0:new Date(p[2]+'-'+p[1]+'-'+p[0]).getTime()||0;}
+function normAuth(v){
+  var s=String(v||'').trim().toUpperCase();
+  s=s.replace(/\.0$/,'');
+  if(/^\d+$/.test(s)) s=String(parseInt(s,10));
+  else s=s.replace(/^0+/,'');
+  return s||'0';
+}
+
+function normAuthCmp(v){
+  return normAuth(v).replace(/O/g,'0').replace(/I/g,'1').replace(/L/g,'1');
+}
+
+function levenshtein(a,b){
+  var m=a.length,n=b.length,dp=[];
+  for(var i=0;i<=m;i++){dp[i]=[i];for(var j=1;j<=n;j++) dp[i][j]=0;}
+  for(var j=0;j<=n;j++) dp[0][j]=j;
+  for(var i=1;i<=m;i++) for(var j=1;j<=n;j++)
+    dp[i][j]=a[i-1]===b[j-1]?dp[i-1][j-1]:1+Math.min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1]);
+  return dp[m][n];
+}
+
+// Adicionar N dias a uma data dd/mm/yyyy
+function addDias(dtStr, n){
+  var p=dtStr.split('/');
+  var d=new Date(p[2]+'-'+p[1]+'-'+p[0]);
+  d.setDate(d.getDate()+n);
+  return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
+}
+
+function horaStr(v){var m=String(v||'').match(/(\d{1,2}):(\d{2})/);return m?m[0]:'';}
+function proxUtil(dtStr){
+  var p=dtStr.split('/'); var d=new Date(p[2]+'-'+p[1]+'-'+p[0]);
+  d.setDate(d.getDate()+1); while(d.getDay()===0||d.getDay()===6) d.setDate(d.getDate()+1);
+  return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
+}
+var DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+function diaSem(dtStr){var p=dtStr.split('/');return DIAS[new Date(p[2]+'-'+p[1]+'-'+p[0]).getDay()]||'';}
+
+/* ── NAVEGAÇÃO ─────────────────────────────────────────── */
+function trocarMod(id){
+  document.querySelectorAll('.modulo').forEach(function(m){m.classList.remove('ativo');});
+  document.getElementById('mod-'+id).classList.add('ativo');
+  document.querySelectorAll('.secao').forEach(function(s){s.classList.remove('ativa');});
+  document.getElementById('sec-'+id).classList.add('ativa');
+}
+function trocarAba(mod,un){
+  ['m','f'].forEach(function(u){
+    var b=document.getElementById('aba-'+mod+u); if(b) b.classList.toggle('ativa',u===un);
+    var p=document.getElementById('p'+mod+'-'+u); if(p) p.classList.toggle('ativo',u===un);
+  });
+}
+
+/* ── UPLOAD ────────────────────────────────────────────── */
+function carregarArq(ev,pref,tipo){
+  var file=ev.target.files[0]; if(!file) return;
+  var r=new FileReader();
+  r.onload=function(e){
+    var wb=XLSX.read(e.target.result,{type:'binary',raw:false,dateNF:'dd/mm/yyyy'});
+    var raw=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false,dateNF:'dd/mm/yyyy'});
+    A[pref+'_'+tipo]=raw;
+    // ID do card: pacto→p, stone→s, rec→r, ext→e, pac→pac
+    var cardSuf=tipo==='pac'?'pac':tipo.charAt(0);
+    var card=document.getElementById('c-'+pref+'-'+cardSuf);
+    if(card){
+      card.classList.add('ok');
+      card.querySelector('.up-label').textContent=file.name.length>32?file.name.substring(0,29)+'...':file.name;
+      card.querySelector('.up-hint').textContent='✓ '+raw.length+' linhas';
+    }
+    chkBtn(pref);
+  };
+  r.readAsBinaryString(file);
+}
+function chkBtn(pref){
+  var mod=pref.charAt(0);
+  var s1=mod==='v'?'_pacto':'_rec', s2=mod==='v'?'_stone':'_ext';
+  var ok=!!(A[pref+s1]&&A[pref+s2]);
+  var b=document.getElementById('btn-'+pref); if(b) b.disabled=!ok;
+}
+
+/* ── PARSE PACTO ───────────────────────────────────────── */
+// Colunas: [2]=Tipo do Recebível [4]=Nome do pagador [5]=Aluno [8]=Valor [13]=Compensação [14]=Data lançamento [16]=Operadora [18]=Autorização
+function parsePacto(raw){
+  var TIPOS=['CARTÃO DE CRÉDITO','CARTÃO DE CREDITO','CARTÃO DE DÉBITO',
+             'CARTÃO DE DEBITO','CARTÃO RECORRENTE'];
+  var out=[], hdr=0;
+  for(var i=0;i<Math.min(raw.length,5);i++){
+    if(String(raw[i][2]||'').trim()==='Tipo do Recebível'||
+       String(raw[i][1]||'').trim()==='Empresa'){hdr=i;break;}
+  }
+  for(var i=hdr+1;i<raw.length;i++){
+    var r=raw[i]; if(!r||r.every(function(v){return !v||v==='';})){ continue; }
+    var tipo=String(r[2]||'').trim().toUpperCase();
+    if(!TIPOS.some(function(t){return tipo===t;})) continue;
+    var val=num(r[8]); if(val<=0) continue;
+    var nome=String(r[3]||'').trim();
+    var aluno=String(r[4]||'').trim();
+    var display=aluno&&aluno!==nome?aluno:nome;
+    var dtLanc=parseDt(String(r[14]||''));
+    var comp=parseDt(String(r[13]||''));
+    if(!comp) comp=proxUtil(dtLanc);
+    // Extrair autorização: 'AUT 587510 \ 0177 CC 7047' → '587510'
+    var autRaw=String(r[18]||'').trim();
+    // Ignorar auths inválidas (links de pagamento etc)
+    var autInvalida=/link|pagamento|pix|dinheiro|cheque/i.test(autRaw);
+    var autMatch=autRaw.match(/AUT\s+(\d+)/i);
+    var aut=autInvalida?'':(autMatch?autMatch[1]:autRaw);
+    if(aut&&/^\d+$/.test(aut)) try{aut=String(parseInt(aut));}catch(e){}
+    // Remover zeros à esquerda alfanuméricos
+    if(aut&&!/^\d+$/.test(aut)) aut=aut.replace(/^0+/,'');
+    out.push({nome:display,total:val,dt:dtLanc,comp:comp,aut:aut,nomes:[display],comps:[comp],qtd:1});
+  }
+  // Agrupar por autorização
+  var grp={};
+  out.forEach(function(p){
+    var k=p.aut||('noauth_'+p.dt+'_'+Math.round(p.total*100));
+    if(!grp[k]){grp[k]={total:0,nomes:[],comps:[],qtd:0,dt:p.dt,aut:p.aut};}
+    grp[k].total=Math.round((grp[k].total+p.total)*100)/100;
+    grp[k].qtd++;
+    if(p.nome&&grp[k].nomes.indexOf(p.nome)<0) grp[k].nomes.push(p.nome);
+    grp[k].comps.push(p.comp);
+  });
+  return Object.values(grp);
+}
+
+
+/* ── PARSE STONE VENDAS ────────────────────────────────── */
+// Colunas: [2]=DATA DA VENDA [3]=BANDEIRA [4]=PRODUTO [6]=PARCELAS [7]=VALOR BRUTO [8]=VALOR LIQUIDO [11]=DESCONTO UNIFICADO [12]=N DO CARTAO [13]=MEIO DE CAPTURA [15]=ULTIMO STATUS [17]=CÓDIGO DE AUTORIZAÇÃO
+function parseStone(raw){
+  // Stone: aba 'Report', header na linha 0
+  // Colunas: DATA DA VENDA, BANDEIRA, PRODUTO, N DE PARCELAS, VALOR BRUTO,
+  //          VALOR LIQUIDO, DESCONTO UNIFICADO, CÓDIGO DE AUTORIZAÇÃO, ULTIMO STATUS
+  var out=[], hdr=0;
+  // Encontrar linha de header (contém 'DATA DA VENDA' ou 'DOCUMENTO')
+  for(var i=0;i<Math.min(raw.length,5);i++){
+    var r=raw[i];
+    if(String(r[0]||'').toUpperCase().indexOf('DOCUMENTO')>=0||
+       String(r[2]||'').toUpperCase().indexOf('DATA DA VENDA')>=0){hdr=i;break;}
+  }
+  // Mapear colunas pelo header
+  var hrow=raw[hdr]||[];
+  var ci={};
+  hrow.forEach(function(h,i){ci[String(h||'').toUpperCase().trim()]=i;});
+
+  for(var i=hdr+1;i<raw.length;i++){
+    var r=raw[i]; if(!r||r.every(function(v){return !v||v==='';})){ continue; }
+    var vb=num(r[ci['VALOR BRUTO']||7]); if(vb<=0) continue;
+    var st=String(r[ci['ULTIMO STATUS']||15]||'').toUpperCase();
+    if(st&&st.indexOf('APROVADA')<0&&st.indexOf('APPROVED')<0&&st!=='') continue;
+    var dtRaw=String(r[ci['DATA DA VENDA']||2]||'').substring(0,10);
+    var vl=num(r[ci['VALOR LIQUIDO']||8]);
+    var desc=Math.abs(num(r[ci['DESCONTO UNIFICADO']||11]||r[ci['DESCONTO DE MDR']||9]||0));
+    var parc=parseInt(num(r[ci['N DE PARCELAS']||6])||1)||1;
+    var aut=String(r[ci['CÓDIGO DE AUTORIZAÇÃO']||17]||'').trim().replace(/\.0$/,'');
+    var band=String(r[ci['BANDEIRA']||3]||'').trim();
+    var prod=String(r[ci['PRODUTO']||4]||'').trim();
+    var hora=String(r[ci['DATA DA VENDA']||2]||'').substring(11,16);
+    out.push({dt:parseDt(dtRaw),hora:hora,bandeira:band,produto:prod,
+      parcelas:parc,aut:aut,vb:vb,vl:vl,desc:desc||Math.round((vb-vl)*100)/100});
+  }
+  return out;
+}
+
+// ── PARSE STONE RECEBIMENTOS (CSV semicolons) ──────────
+function parseStoneRec(raw){
+  if(!raw||!raw.length) return {};
+  var hdr=raw[0]; var ci={};
+  hdr.forEach(function(h,idx){
+    var k=String(h||'').trim().toUpperCase()
+      .replace(/[ÁÀÃÂ]/g,'A').replace(/[ÉÊ]/g,'E')
+      .replace(/[Í]/g,'I').replace(/[ÓÔÕ]/g,'O').replace(/[Ú]/g,'U')
+      .replace(/[^A-Z0-9 ]/g,'').trim();
+    ci[k]=idx;
+  });
+  var byId={};
+  for(var i=1;i<raw.length;i++){
+    var r=raw[i]; if(!r||r.every(function(v){return !v||v==='';})){ continue; }
+    var cat=String(r[ci['CATEGORIA']!==undefined?ci['CATEGORIA']:2]||'').trim();
+    if(cat!=='Venda') continue;
+    var stId=String(r[ci['STONE ID']!==undefined?ci['STONE ID']:8]||'').trim();
+    var parcNum=parseInt(r[ci['N DA PARCELA']!==undefined?ci['N DA PARCELA']:(ci['PARCELA']!==undefined?ci['PARCELA']:10)]||1)||1;
+    var qtdParc=parseInt(r[ci['QTD DE PARCELAS']!==undefined?ci['QTD DE PARCELAS']:9]||1)||1;
+    var vb=num(r[ci['VALOR BRUTO']!==undefined?ci['VALOR BRUTO']:11]); if(vb<=0) continue;
+    var vl=num(r[ci['VALOR LIQUIDO']!==undefined?ci['VALOR LIQUIDO']:(ci['VALOR LQUIDO']!==undefined?ci['VALOR LQUIDO']:12)]);
+    var desc=Math.abs(num(r[ci['DESCONTO UNIFICADO']!==undefined?ci['DESCONTO UNIFICADO']:15]||0));
+    var dtVenda=parseDt(String(r[ci['DATA DA VENDA']!==undefined?ci['DATA DA VENDA']:3]||''));
+    var dtVencOrig=parseDt(String(r[ci['DATA DE VENCIMENTO ORIGINAL']!==undefined?ci['DATA DE VENCIMENTO ORIGINAL']:5]||''));
+    var dtVenc=parseDt(String(r[ci['DATA DE VENCIMENTO']!==undefined?ci['DATA DE VENCIMENTO']:4]||''));
+    if(!byId[stId]) byId[stId]=[];
+    byId[stId].push({parcNum:parcNum,qtdParc:qtdParc,dtVenda:dtVenda,
+      dtVenc:dtVenc,dtVencOrig:dtVencOrig,vb:vb,vl:vl,desc:desc});
+  }
+  Object.keys(byId).forEach(function(id){
+    byId[id].sort(function(a,b){return a.parcNum-b.parcNum;});
+  });
+  return byId;
+}
+
+
+/* ── PARSE RECEBÍVEL STONE ─────────────────────────────── */
+// Colunas: [3]=DATA DA VENDA [4]=DATA DE VENCIMENTO [6]=BANDEIRA [7]=PRODUTO [9]=QTD PARCELAS [10]=Nº PARCELA [11]=VALOR BRUTO [12]=VALOR LÍQUIDO [15]=DESCONTO UNIFICADO
+function parseRec(raw){
+  var out=[], hdr=0;
+  for(var i=0;i<Math.min(raw.length,5);i++){
+    if(String(raw[i][4]||'').toUpperCase().indexOf('VENCIMENTO')>=0){hdr=i;break;}
+  }
+  for(var i=hdr+1;i<raw.length;i++){
+    var r=raw[i]; if(!r||r.every(function(v){return !v||v==='';})){ continue; }
+    var vb=num(r[11]), vl=num(r[12]); if(vb===0) continue;
+    out.push({dt_venda:parseDt(String(r[3]||'')),dt_venc:parseDt(String(r[4]||'')),
+      bandeira:String(r[6]||'').trim(),produto:String(r[7]||'').trim(),
+      parcelas:String(r[9]||'').trim(),num_parcela:String(r[10]||'').trim(),
+      vb:vb,vl:vl,desc:Math.abs(num(r[15]))});
+  }
+  return out;
+}
+
+/* ── PARSE EXTRATO STONE ───────────────────────────────── */
+// Colunas: [0]=Movimentação [1]=Tipo [2]=Valor [6]=Data
+// Tipos de antecipação: "Transferência entre contas Stone", "Recebível de Cartão", "Transação"
+function parseExt(raw){
+  var out=[], hdr=0;
+  for(var i=0;i<Math.min(raw.length,5);i++){
+    if(String(raw[i][0]||'').indexOf('Movimenta')>=0||String(raw[i][1]||'').trim()==='Tipo'){hdr=i;break;}
+  }
+  var TIPOS_ANT=['Transferência entre contas Stone','Recebível de Cartão','Transação'];
+  for(var i=hdr+1;i<raw.length;i++){
+    var r=raw[i]; if(!r||r.every(function(v){return !v||v==='';})){ continue; }
+    var mov=String(r[0]||'').trim();
+    var tipo=String(r[1]||'').trim();
+    var val=num(r[2]);
+    var dt=parseDt(r[6]);
+    var isAnt=mov==='Crédito'&&val>0&&TIPOS_ANT.indexOf(tipo)>=0;
+    out.push({dt:dt,tipo:tipo,mov:mov,val:val,isAnt:isAnt});
+  }
+  return out;
+}
+
+/* ── AGRUPAR PACTO ─────────────────────────────────────── */
+function agruparPacto(pac){
+  // parsePacto já agrupa por auth — retornar direto
+  return pac;
+}
+
+
+/* ── MÓDULO 1: VENDAS ──────────────────────────────────── */
+function rodarVendas(un){
+  var pref='v'+un;
+  var pac=parsePacto(A[pref+'_pacto']);
+  var stone=parseStone(A[pref+'_stone']);
+  var stoneRec=A[pref+'_rec']?parseStoneRec(A[pref+'_rec']):{};
+  var temRec=Object.keys(stoneRec).length>0;
+
+  if(!pac.length){alert('Nenhum lançamento de cartão na Pacto. Verifique o arquivo.');return;}
+  if(!stone.length){alert('Nenhuma venda aprovada na Stone. Verifique o arquivo.');return;}
+
+  // Índice Pacto por normAuthCmp
+  var pacByAut={};
+  pac.forEach(function(p,pi){
+    if(p.aut) pacByAut[normAuthCmp(p.aut)]=pi;
+  });
+
+  // Índice Pacto por valor total + data (fallback)
+  var pacByValDt={};
+  pac.forEach(function(p,pi){
+    var k=Math.round(p.total*100)+'_'+p.dt;
+    if(!pacByValDt[k]) pacByValDt[k]=[];
+    pacByValDt[k].push(pi);
+  });
+
+  var usados=new Set(), matches=new Map();
+  var csv='Data;Hora;Bandeira;Produto;Parcelas;Autorização;Valor Bruto;Valor Líquido;Desconto;Alunos Pacto;Qtd Pacto;Total Pacto;Diferença;Compensação;Método;Status\n';
+  var nOk=0,nDiv=0,nSem=0,nSoP=0;
+  var totSt=0,totPac=0;
+  var res=[];
+
+  stone.forEach(function(s){
+    var sAutN=normAuthCmp(s.aut||'');
+    var pi=-1,met='';
+
+    // 1. Auth exata
+    if(sAutN&&pacByAut[sAutN]!==undefined&&!usados.has(pacByAut[sAutN])){
+      pi=pacByAut[sAutN]; met='Autorização';
+    }
+    // 2. Fuzzy Levenshtein <=1
+    if(pi<0&&sAutN.length>=4){
+      var keys=Object.keys(pacByAut);
+      for(var ki=0;ki<keys.length&&pi<0;ki++){
+        if(!usados.has(pacByAut[keys[ki]])&&levenshtein(sAutN,keys[ki])<=1){
+          pi=pacByAut[keys[ki]]; met='Fuzzy Auth';
+        }
+      }
+    }
+    // 3. Valor + data exata
+    if(pi<0){
+      var k=Math.round(s.vb*100)+'_'+s.dt;
+      var cands=pacByValDt[k]||[];
+      for(var ci=0;ci<cands.length;ci++){
+        if(!usados.has(cands[ci])){pi=cands[ci];met='Valor+Data';break;}
+      }
+    }
+    // 4. Valor + data ±2 dias
+    if(pi<0){
+      try{
+        var dP=s.dt.split('/');
+        var dO=new Date(dP[2]+'-'+dP[1]+'-'+dP[0]);
+        for(var d=-2;d<=2&&pi<0;d++){
+          if(d===0) continue;
+          var dT=new Date(dO); dT.setDate(dT.getDate()+d);
+          var dtT=('0'+dT.getDate()).slice(-2)+'/'+('0'+(dT.getMonth()+1)).slice(-2)+'/'+dT.getFullYear();
+          var k2=Math.round(s.vb*100)+'_'+dtT;
+          var c2=pacByValDt[k2]||[];
+          for(var ci2=0;ci2<c2.length;ci2++){
+            if(!usados.has(c2[ci2])){pi=c2[ci2];met='Valor±'+d+'d';break;}
+          }
+        }
+      }catch(e){}
+    }
+
+    var pg=pi>=0?pac[pi]:null;
+    if(pg) usados.add(pi);
+
+    var vPac=pg?pg.total:0;
+    var dif=pg?Math.round((s.vb-vPac)*100)/100:null;
+    var st,cls;
+    if(!pg){st='sem';cls='r-warn';nSem++;}
+    else if(Math.abs(dif)<0.5){st='ok';cls='r-ok';nOk++;}
+    else{st='div';cls='r-warn';nDiv++;}
+
+    totSt+=s.vb; if(pg) totPac+=vPac;
+
+    // Parcelas do Stone Recebimentos (se disponível)
+    var parcelas=stoneRec[s.stone_id]||[];
+
+    res.push({s:s,pg:pg,st:st,cls:cls,dif:dif,met:met,parcelas:parcelas});
+    csv+=s.dt+';'+s.hora+';'+s.bandeira+';'+s.produto+';'+s.parcelas+';'+s.aut+';'+
+      s.vb.toFixed(2)+';'+s.vl.toFixed(2)+';'+s.desc.toFixed(2)+';'+
+      (pg?pg.nomes.slice(0,3).join(' | '):'')+';'+(pg?pg.qtd:'')+';'+vPac.toFixed(2)+';'+
+      (dif!==null?dif.toFixed(2):'')+';'+(pg&&pg.comps[0]?pg.comps[0]:'')+';'+met+';'+st+'\n';
+  });
+
+  // Pacto sem par na Stone
+  var pacSemPar=pac.filter(function(_,i){return !usados.has(i);});
+  nSoP=pacSemPar.length;
+  var totDif=Math.round((totSt-totPac)*100)/100;
+  CSV[pref]=csv;
+  DADOS_VENDAS[pref]={res:res,pacSemPar:pacSemPar};
+
+  // ── RENDER ──
+  var h='<div class="stats">';
+  h+='<div class="stat"><div class="stat-l">✓ Conciliado</div><div class="stat-v v-ok">'+nOk+'</div></div>';
+  h+='<div class="stat"><div class="stat-l">⚠ Divergência</div><div class="stat-v '+(nDiv?'v-warn':'v-ok')+'">'+nDiv+'</div></div>';
+  h+='<div class="stat"><div class="stat-l">❓ Sem par Pacto</div><div class="stat-v '+(nSem?'v-err':'v-ok')+'">'+nSem+'</div></div>';
+  h+='<div class="stat"><div class="stat-l">📋 Só no Pacto</div><div class="stat-v '+(nSoP?'v-warn':'v-ok')+'">'+nSoP+'</div></div>';
+  h+='<div class="stat"><div class="stat-l">Stone total</div><div class="stat-v v-az">'+moeda(totSt)+'</div></div>';
+  h+='<div class="stat"><div class="stat-l">Pacto total</div><div class="stat-v v-ok">'+moeda(totPac)+'</div></div>';
+  h+='<div class="stat"><div class="stat-l">Diferença</div><div class="stat-v '+(Math.abs(totDif)<0.5?'v-ok':'v-err')+'">'+moeda(totDif)+'</div></div>';
+  h+='</div>';
+
+  // Tabela principal Stone × Pacto
+  h+='<div style="font-size:12px;font-weight:700;color:var(--navy);margin:12px 0 6px">🔁 Stone × Pacto</div>';
+  h+='<div class="tbl-wrap"><table id="tb-v'+un+'"><thead><tr>'+
+    '<th>Data</th><th>Autorização</th><th>Bandeira</th><th>Parc.</th>'+
+    '<th>Valor Stone</th><th>Valor Pacto</th><th>Diferença</th>'+
+    '<th>Aluno (Pacto)</th><th>Compensação</th><th>Método</th><th>Status</th><th></th>'+
+    '</tr></thead><tbody>';
+
+  res.forEach(function(r,idx){
+    var badge=r.st==='ok'?'<span class="badge b-ok">✓ OK</span>':
+              r.st==='div'?'<span class="badge b-div">⚠ Div.</span>':
+              '<span class="badge b-err">❓ Sem par</span>';
+    var dId='dv'+un+idx;
+    h+='<tr class="'+r.cls+'" data-st="'+r.st+'">';
+    h+='<td><b>'+r.s.dt+'</b></td>';
+    h+='<td class="mono" style="font-size:11px">'+r.s.aut+'</td>';
+    h+='<td>'+r.s.bandeira+'</td>';
+    h+='<td style="text-align:center">'+r.s.parcelas+'×</td>';
+    h+='<td><b>'+moeda(r.s.vb)+'</b></td>';
+    h+='<td>'+(r.pg?moeda(r.pg.total):'<span style="color:var(--err)">—</span>')+'</td>';
+    h+='<td style="color:'+(r.dif===null?'var(--muted)':Math.abs(r.dif)<0.5?'var(--ok)':'var(--err)')+'"><b>'+(r.dif!==null?moeda(r.dif):'—')+'</b></td>';
+    h+='<td style="font-size:11px">'+(r.pg?r.pg.nomes.slice(0,2).join(' | '):'<span style="color:var(--err)">Não encontrado</span>')+'</td>';
+    h+='<td style="font-size:11px;color:var(--azul)">'+(r.pg&&r.pg.comps[0]?r.pg.comps[0]:'—')+'</td>';
+    h+='<td style="font-size:10px;color:var(--muted)">'+r.met+'</td>';
+    h+='<td>'+badge+'</td>';
+    h+='<td><button class="dt" onclick="togDet(\"'+dId+'\")" >▸</button></td>';
+    h+='</tr>';
+
+    // Detalhe: parcelas Stone Recebimentos
+    var colspan=12;
+    h+='<tr class="det-row" id="'+dId+'"><td colspan="'+colspan+'" class="det-td">';
+    if(r.parcelas.length){
+      h+='<div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px">📊 Parcelas Stone Recebimentos ('+r.parcelas.length+' de '+r.s.parcelas+'×):</div>';
+      h+='<table class="sub-tbl"><thead><tr><th>Parc.</th><th>Dt Venda</th><th>Vencimento</th><th>Venc. Original</th><th>Valor Bruto</th><th>Desconto</th><th>Valor Líquido</th></tr></thead><tbody>';
+      var totVB=0,totDesc=0,totVL=0;
+      r.parcelas.forEach(function(p){
+        h+='<tr><td style="text-align:center"><b>'+p.parcNum+'/'+p.qtdParc+'</b></td>';
+        h+='<td>'+p.dtVenda+'</td><td><b>'+p.dtVenc+'</b></td><td style="color:var(--azul)">'+p.dtVencOrig+'</td>';
+        h+='<td>'+moeda(p.vb)+'</td><td style="color:var(--warn)">'+moeda(p.desc)+'</td>';
+        h+='<td style="color:var(--ok);font-weight:700">'+moeda(p.vl)+'</td></tr>';
+        totVB+=p.vb; totDesc+=p.desc; totVL+=p.vl;
+      });
+      h+='<tr><td colspan="4"><b>TOTAL</b></td><td><b>'+moeda(totVB)+'</b></td><td style="color:var(--warn)"><b>'+moeda(totDesc)+'</b></td><td style="color:var(--ok)"><b>'+moeda(totVL)+'</b></td></tr>';
+      h+='</tbody></table>';
+    } else {
+      h+='<div style="font-size:11px;color:var(--muted)">Carregue o arquivo de Recebimentos Stone para ver as datas de vencimento por parcela.</div>';
+    }
+    h+='</td></tr>';
+  });
+
+  h+='</tbody></table></div>';
+
+  // Tabela Pacto sem par
+  if(pacSemPar.length){
+    h+='<div style="font-size:12px;font-weight:700;color:var(--navy);margin:16px 0 6px">📋 Só no Pacto — sem par na Stone ('+pacSemPar.length+')</div>';
+    h+='<div class="info" style="margin-bottom:8px">Lançamentos no Pacto sem venda correspondente na Stone. Pode ser pagamento via link, Pix, dinheiro ou venda de outro período.</div>';
+    h+='<div class="tbl-wrap"><table><thead><tr><th>Autorização</th><th>Aluno</th><th>Valor</th><th>Dt Lançamento</th><th>Compensação</th></tr></thead><tbody>';
+    pacSemPar.forEach(function(p){
+      h+='<tr><td class="mono">'+p.aut+'</td><td>'+p.nomes[0]+'</td>';
+      h+='<td>'+moeda(p.total)+'</td><td class="muted">'+p.dt+'</td>';
+      h+='<td style="color:var(--azul)">'+p.comps[0]+'</td></tr>';
+    });
+    h+='<tr class="r-tot"><td colspan="2"><b>TOTAL</b></td>';
+    h+='<td><b>'+moeda(pacSemPar.reduce(function(s,p){return s+p.total;},0))+'</b></td><td colspan="2"></td></tr>';
+    h+='</tbody></table></div>';
+  }
+
+  h+='<div class="foot"><span>Stone total:</span><b>'+moeda(totSt)+'</b>'+
+     '<span>Pacto total:</span><b>'+moeda(totPac)+'</b>'+
+     '<span>Diferença:</span><b style="color:'+(Math.abs(totDif)<0.5?'#90EE90':'#FFB3B3')+'">'+moeda(totDif)+'</b></div>';
+
+  document.getElementById('res-'+pref).innerHTML=h;
+  document.getElementById('exp-'+pref).disabled=false;
+}
+
+
+
+function filtV(un,st,btn){
+  document.querySelectorAll('#res-v'+un+' .fb').forEach(function(b){b.classList.remove('on');});
+  if(btn) btn.classList.add('on');
+  document.querySelectorAll('#tb-v'+un+' tr[data-st]').forEach(function(tr){
+    var show=st==='todos'||tr.dataset.st===st; tr.style.display=show?'':'none';
+    var n=tr.nextElementSibling; if(n&&n.classList.contains('det-row')) n.style.display=show&&n.classList.contains('open')?'':'none';
+  });
+}
+function buscaV(un,q){
+  q=q.toLowerCase();
+  document.querySelectorAll('#tb-v'+un+' tr[data-st]').forEach(function(tr){
+    var show=!q||tr.textContent.toLowerCase().indexOf(q)>=0; tr.style.display=show?'':'none';
+    var n=tr.nextElementSibling; if(n&&n.classList.contains('det-row')) n.style.display=show&&n.classList.contains('open')?'':'none';
+  });
+}
+
+/* ── MÓDULO 2: ENTRADAS (ANTECIPAÇÃO D+1) ──────────────── */
+function rodarEntradas(un){
+  var pref='e'+un;
+  var rec=parseRec(A[pref+'_rec']);
+  var ext=parseExt(A[pref+'_ext']);
+  var pacRaw=A[pref+'_pac']||null;
+  if(!rec.length){alert('Nenhuma linha no Recebível. Verifique o arquivo.');return;}
+
+  // ── Pacto opcional: agrupar por DATA DE COMPENSAÇÃO (= D+1, dia em que entra no banco)
+  var pacPorComp={};
+  if(pacRaw){
+    var TIPOS=['CARTÃO DE CRÉDITO','CARTÃO DE CREDITO','CARTÃO DE DÉBITO','CARTÃO DE DEBITO','CARTÃO RECORRENTE'];
+    var hdrPac=0;
+    for(var i=0;i<Math.min(pacRaw.length,5);i++){
+      if(String(pacRaw[i][2]||'').trim()==='Tipo do Recebível'||String(pacRaw[i][1]||'').trim()==='Empresa'){hdrPac=i;break;}
+    }
+    for(var i=hdrPac+1;i<pacRaw.length;i++){
+      var r=pacRaw[i]; if(!r||r.every(function(v){return !v||v==='';})){ continue; }
+      var tipo=String(r[2]||'').trim().toUpperCase();
+      if(!TIPOS.some(function(t){return tipo===t;})) continue;
+      var val=num(r[8]); if(val<=0) continue;
+      // DATA DO LANÇAMENTO = dia da venda (D)
+      var dtLanc=parseDt(String(r[14]||'')); if(!dtLanc) continue;
+      // COMPENSAÇÃO = dia que entra no banco (D+1)
+      var comp=parseDt(String(r[13]||'')); if(!comp) comp=proxUtil(dtLanc);
+      if(!pacPorComp[comp]) pacPorComp[comp]={bruto:0,qtd:0,alunos:[]};
+      pacPorComp[comp].bruto=Math.round((pacPorComp[comp].bruto+val)*100)/100;
+      pacPorComp[comp].qtd++;
+      var nome=String(r[4]||'').trim();
+      var aluno=String(r[5]||'').trim();
+      var display=aluno&&aluno!==nome?aluno:nome;
+      if(display&&pacPorComp[comp].alunos.indexOf(display)<0&&pacPorComp[comp].alunos.length<50)
+        pacPorComp[comp].alunos.push(display);
+    }
+  }
+  var temPac=Object.keys(pacPorComp).length>0;
+
+  // ── Recebível: agrupar por DATA DE VENCIMENTO (D+1) — essa é a chave certa
+  // D+1 = dia que o dinheiro entra no banco = DATA DE VENCIMENTO do recebível Stone
+  var recPorVenc={};
+  rec.forEach(function(r){
+    var k=r.dt_venc; if(!k) return;
+    if(!recPorVenc[k]) recPorVenc[k]={bruto:0,liq:0,taxa:0,qtd:0,linhas:[],dt_vendas:{}};
+    recPorVenc[k].bruto=Math.round((recPorVenc[k].bruto+r.vb)*100)/100;
+    recPorVenc[k].liq  =Math.round((recPorVenc[k].liq+r.vl)*100)/100;
+    recPorVenc[k].taxa =Math.round((recPorVenc[k].taxa+r.desc)*100)/100;
+    recPorVenc[k].qtd++; recPorVenc[k].linhas.push(r);
+    // Registrar de quais dias de venda vieram essas parcelas
+    if(r.dt_venda){
+      if(!recPorVenc[k].dt_vendas[r.dt_venda]) recPorVenc[k].dt_vendas[r.dt_venda]={b:0,l:0,t:0};
+      recPorVenc[k].dt_vendas[r.dt_venda].b=Math.round((recPorVenc[k].dt_vendas[r.dt_venda].b+r.vb)*100)/100;
+      recPorVenc[k].dt_vendas[r.dt_venda].l=Math.round((recPorVenc[k].dt_vendas[r.dt_venda].l+r.vl)*100)/100;
+      recPorVenc[k].dt_vendas[r.dt_venda].t=Math.round((recPorVenc[k].dt_vendas[r.dt_venda].t+r.desc)*100)/100;
+    }
+  });
+
+  // ── Extrato: entradas por data
+  var extPorDia={};
+  ext.forEach(function(e){
+    if(!e.dt||!e.isAnt) return;
+    if(!extPorDia[e.dt]) extPorDia[e.dt]=[];
+    extPorDia[e.dt].push(e);
+  });
+
+  // ── Construir resultado por DATA DE VENCIMENTO (D+1)
+  var DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  function diaSem(dt){var p=dt.split('/');return DIAS[new Date(p[2]+'-'+p[1]+'-'+p[0]).getDay()]||'';}
+
+  var datas=Object.keys(recPorVenc).sort(function(a,b){return dtMs(a)-dtMs(b);});
+  var res=[], nOk=0,nDif=0,nPend=0;
+  var totRB=0,totTx=0,totRL=0,totExt=0,totPac=0;
+
+  var csv='Entrada Banco (D+1);Dia;Dias de Venda (D);Stone Bruto;Taxa Stone;Líquido Stone;Extrato Stone'+(temPac?';Pacto Compensação;Alunos Pacto':'')+';;Dif Ext vs Líq;Status\n';
+
+  datas.forEach(function(d1){
+    var rv=recPorVenc[d1];
+    var ed=extPorDia[d1]||[];
+    var totE=Math.round(ed.reduce(function(s,e){return s+e.val;},0)*100)/100;
+    var dif=Math.round((totE-rv.liq)*100)/100;
+    var dia=diaSem(d1);
+    var pac=pacPorComp[d1]||null;
+    // Dias de venda que compõem esta entrada
+    var diasVenda=Object.keys(rv.dt_vendas).sort(function(a,b){return dtMs(a)-dtMs(b);});
+    var st,cls;
+    if(totE===0){st='pend';cls='r-pend';nPend++;}
+    else if(Math.abs(dif)<0.5){st='ok';cls='r-ok';nOk++;}
+    else{st='dif';cls='r-warn';nDif++;}
+    totRB+=rv.bruto; totTx+=rv.taxa; totRL+=rv.liq; totExt+=totE;
+    if(pac) totPac+=pac.bruto;
+    res.push({d1:d1,dia:dia,rv:rv,ed:ed,totE:totE,dif:dif,st:st,cls:cls,pac:pac,diasVenda:diasVenda});
+    csv+=d1+';'+dia+';'+diasVenda.join('+')+';'+rv.bruto.toFixed(2)+';'+rv.taxa.toFixed(2)+';'+rv.liq.toFixed(2)+';'+totE.toFixed(2)+(temPac?';'+(pac?pac.bruto.toFixed(2):'')+';'+(pac?pac.alunos.slice(0,5).join(' | '):'')+';':';')+dif.toFixed(2)+';'+st+'\n';
+  });
+
+  // Tabela 2: taxa por dia de venda
+  var recPorVenda={};
+  rec.forEach(function(r){
+    if(!r.dt_venda) return;
+    if(!recPorVenda[r.dt_venda]) recPorVenda[r.dt_venda]={bruto:0,liq:0,taxa:0};
+    recPorVenda[r.dt_venda].bruto=Math.round((recPorVenda[r.dt_venda].bruto+r.vb)*100)/100;
+    recPorVenda[r.dt_venda].liq  =Math.round((recPorVenda[r.dt_venda].liq+r.vl)*100)/100;
+    recPorVenda[r.dt_venda].taxa =Math.round((recPorVenda[r.dt_venda].taxa+r.desc)*100)/100;
+  });
+  var datasVenda=Object.keys(recPorVenda).sort(function(a,b){return dtMs(a)-dtMs(b);});
+  csv+='\nTAXA POR DIA DE VENDA (para baixar na Pacto)\nData Venda;Dia;→ Entrada Banco (D+1);Stone Bruto;Taxa Stone;Líquido\n';
+  datasVenda.forEach(function(dt){
+    var rv=recPorVenda[dt];
+    csv+=dt+';'+diaSem(dt)+';'+proxUtil(dt)+';'+rv.bruto.toFixed(2)+';'+rv.taxa.toFixed(2)+';'+rv.liq.toFixed(2)+'\n';
+  });
+  CSV[pref]=csv;
+  DADOS_ENTRADAS[pref]=res;
+
+  var totDif=Math.round((totExt-totRL)*100)/100;
+
+  // ── RENDER
+  var h='<div class="stats">';
+  h+='<div class="stat"><div class="stat-l">✓ D+1 confirmado</div><div class="stat-v v-ok">'+nOk+'</div></div>';
+  h+='<div class="stat"><div class="stat-l">⚠ Diferença</div><div class="stat-v '+(nDif?'v-warn':'v-ok')+'">'+nDif+'</div></div>';
+  h+='<div class="stat"><div class="stat-l">⏳ Pendente</div><div class="stat-v '+(nPend?'v-err':'v-ok')+'">'+nPend+'</div></div>';
+  h+='<div class="stat"><div class="stat-l">Taxa Stone total</div><div class="stat-v v-warn">'+moeda(totTx)+'</div></div>';
+  h+='<div class="stat"><div class="stat-l">Líquido antecipado</div><div class="stat-v v-az">'+moeda(totRL)+'</div></div>';
+  h+='</div>';
+
+  // Info box explicativo
+  h+='<div class="info" style="margin-bottom:12px">';
+  h+='<strong>Como ler:</strong> cada linha = um dia de entrada no banco (D+1). ';
+  h+='A entrada de D+1 liquida as parcelas cujo vencimento cai naquele dia — que normalmente são vendas do dia anterior (D), mas podem incluir parcelas de contratos parcelados com vencimento futuro. ';
+  h+='<b>Dif Ext vs Líq</b>: diferença entre o que entrou no extrato e o líquido do recebível Stone (deve ser ≈ R$0,00). ';
+  if(temPac) h+='<b>Pacto Comp.</b>: valor bruto lançado na Pacto com compensação neste D+1 — diferença da taxa Stone é normal.';
+  h+='</div>';
+
+  // TABELA PRINCIPAL — por D+1
+  h+='<div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px">📥 Conferência de Entradas por Dia (D+1)</div>';
+  var colspan=temPac?13:11;
+  h+='<div class="tbl-wrap"><table><thead><tr>';
+  h+='<th>Entrada no Banco (D+1)</th><th>Dia</th><th>Vendas do Dia (D)</th>';
+  h+='<th>Stone Bruto</th><th>Taxa Stone</th><th>Líquido Stone</th>';
+  h+='<th>Extrato Stone</th><th>Dif Ext vs Líq</th>';
+  if(temPac) h+='<th>Pacto Comp. (Bruto)</th><th>Alunos na Pacto</th>';
+  h+='<th>Status</th><th></th>';
+  h+='</tr></thead><tbody>';
+
+  res.forEach(function(r,idx){
+    var dId='d-e'+un+idx;
+    var badge=r.st==='ok'?'<span class="badge b-ok">✓ OK</span>':r.st==='dif'?'<span class="badge b-div">⚠ Dif.</span>':'<span class="badge b-err">⏳ Pendente</span>';
+    var difOk=Math.abs(r.dif)<0.5;
+    h+='<tr class="'+r.cls+'">';
+    h+='<td><b>'+r.d1+'</b></td>';
+    h+='<td style="color:var(--muted)">'+r.dia+'</td>';
+    h+='<td style="font-size:11px;color:var(--azul)">'+r.diasVenda.join(' + ')+'</td>';
+    h+='<td>'+moeda(r.rv.bruto)+'</td>';
+    h+='<td style="color:var(--warn);font-weight:700">'+moeda(r.rv.taxa)+'</td>';
+    h+='<td><b>'+moeda(r.rv.liq)+'</b></td>';
+    h+='<td><b style="color:'+(r.totE>0?'var(--ok)':'var(--err)')+'">'+moeda(r.totE)+'</b></td>';
+    h+='<td style="font-weight:700;color:'+(difOk?'var(--ok)':'var(--err)')+'">'+moeda(r.dif)+'</td>';
+    if(temPac){
+      h+='<td style="font-weight:600">'+(!r.pac?'<span style="color:var(--err)">❌ Não lançado</span>':moeda(r.pac.bruto)+'</td>');
+      h+='<td style="font-size:10px;color:var(--muted)">'+(!r.pac?'—':(r.pac.alunos.slice(0,4).join(', ')+(r.pac.alunos.length>4?' +mais…':'')))+'</td>';
+    }
+    h+='<td>'+badge+'</td>';
+    h+='<td><button class="dt" onclick="togDet(\''+dId+'\')">▸</button></td>';
+    h+='</tr>';
+    // Detalhe expansível
+    h+='<tr class="det-row" id="'+dId+'"><td colspan="'+colspan+'" class="det-td">';
+    // Sub-tabela: composição por dia de venda
+    h+='<div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px">Composição da entrada de '+r.d1+' ('+r.rv.qtd+' parcelas):</div>';
+    h+='<table class="sub-tbl"><thead><tr><th>Dia da Venda (D)</th><th>Dia</th><th>Stone Bruto</th><th>Taxa Stone</th><th>Líquido Stone</th></tr></thead><tbody>';
+    r.diasVenda.forEach(function(dv){
+      var g=r.rv.dt_vendas[dv];
+      h+='<tr><td><b>'+dv+'</b></td><td style="color:var(--muted)">'+diaSem(dv)+'</td><td>'+moeda(g.b)+'</td><td style="color:var(--warn)">'+moeda(g.t)+'</td><td style="color:var(--ok);font-weight:700">'+moeda(g.l)+'</td></tr>';
+    });
+    h+='<tr><td colspan="2"><b>TOTAL</b></td><td>'+moeda(r.rv.bruto)+'</td><td style="color:var(--warn)">'+moeda(r.rv.taxa)+'</td><td style="color:var(--ok)"><b>'+moeda(r.rv.liq)+'</b></td></tr>';
+    h+='</tbody></table>';
+    // Entradas do extrato
+    h+='<div style="font-size:11px;font-weight:600;color:var(--muted);margin:8px 0 4px">Entradas no extrato Stone ('+r.d1+'):</div>';
+    if(r.ed.length){
+      r.ed.forEach(function(e){h+='<div style="font-size:11px;color:var(--ok)">'+e.tipo+' → <b>'+moeda(e.val)+'</b></div>';});
+    } else {
+      h+='<div style="font-size:11px;color:var(--err)">⏳ Nenhuma entrada no extrato para este dia ainda.</div>';
+    }
+    // Alunos da Pacto
+    if(temPac&&r.pac&&r.pac.alunos.length){
+      h+='<div style="font-size:11px;font-weight:600;color:var(--muted);margin:8px 0 4px">Alunos lançados na Pacto com compensação '+r.d1+' ('+r.pac.qtd+' lançamentos):</div>';
+      h+='<div style="font-size:11px;color:var(--navy);line-height:1.7">'+r.pac.alunos.join(' · ')+'</div>';
+    }
+    h+='</td></tr>';
+  });
+
+  h+='</tbody></table>';
+  h+='<div class="foot"><span>Stone bruto:</span><b>'+moeda(totRB)+'</b><span>Taxa Stone:</span><b>'+moeda(totTx)+'</b><span>Líquido:</span><b>'+moeda(totRL)+'</b><span>Extrato:</span><b>'+moeda(totExt)+'</b><span>Dif:</span><b style="color:'+(Math.abs(totDif)<0.5?'#90EE90':'#FFB3B3')+'">'+moeda(totDif)+'</b></div></div>';
+
+  // TABELA 2: taxa por dia de venda
+  h+='<div style="font-size:12px;font-weight:700;color:var(--navy);margin:20px 0 8px">💰 Taxa Stone por Dia de Venda — para baixar na Pacto</div>';
+  h+='<div class="info" style="margin-bottom:10px">Use a coluna <b>Taxa Stone</b> para lançar o desconto na Pacto. O <b>Líquido Stone</b> é o que entrou no banco em D+1.</div>';
+  h+='<div class="tbl-wrap"><table><thead><tr><th>Data Venda (D)</th><th>Dia</th><th>→ Entrou no Banco (D+1)</th><th>Stone Bruto</th><th>Taxa Stone</th><th>Líquido Antecipado</th></tr></thead><tbody>';
+  var totB2=0,totT2=0,totL2=0;
+  datasVenda.forEach(function(dt,idx){
+    var rv=recPorVenda[dt];
+    var bg=idx%2===0?'':'background:#fafbfc';
+    h+='<tr style="'+bg+'"><td><b>'+dt+'</b></td><td style="color:var(--muted)">'+diaSem(dt)+'</td><td style="font-weight:700;color:var(--azul)">'+proxUtil(dt)+'</td><td>'+moeda(rv.bruto)+'</td><td style="font-weight:700;color:var(--warn)">'+moeda(rv.taxa)+'</td><td><b style="color:var(--ok)">'+moeda(rv.liq)+'</b></td></tr>';
+    totB2+=rv.bruto; totT2+=rv.taxa; totL2+=rv.liq;
+  });
+  h+='<tr class="r-tot"><td colspan="3"><b>TOTAL DO PERÍODO</b></td><td><b>'+moeda(totB2)+'</b></td><td style="color:var(--warn)"><b>'+moeda(totT2)+'</b></td><td style="color:var(--ok)"><b>'+moeda(totL2)+'</b></td></tr>';
+  h+='</tbody></table></div>';
+
+  document.getElementById('res-'+pref).innerHTML=h;
+  document.getElementById('exp-'+pref).disabled=false;
+}
+
+/* ── DETALHE / EXPORTAR / LIMPAR ───────────────────────── */
+function togDet(id){
+  var el=document.getElementById(id); if(!el) return;
+  el.classList.toggle('open');
+  var pr=el.previousElementSibling; if(pr){var b=pr.querySelector('.dt');if(b) b.textContent=el.classList.contains('open')?'▾':'▸';}
+}
+function exportar(pref){ exportarXLSX(pref); }
+
+function exportarXLSX(pref){
+  var isVendas=pref.charAt(0)==='v';
+  var isMatriz=pref.charAt(1)==='m';
+  var unNome=isMatriz?'Studio Matriz':'Studio Filial';
+  var conta=isMatriz?'Itaú Matriz':'Itaú Filial';
+  var wb=XLSX.utils.book_new();
+  var hdr=['Data','Valor','Descrição','Conta','Conta transferência','Cartão',
+           'Categoria','Subcategoria','Contato','Centro','Projeto','Forma',
+           'N. Documento','Observações','Data Competência','Tags'];
+
+  if(isVendas){
+    var dadosObj=DADOS_VENDAS[pref];
+    if(!dadosObj){alert('Rode a conciliação primeiro.');return;}
+    var dados=dadosObj.res||[];
+    var pacSemPar=dadosObj.pacSemPar||[];
+    if(!dados.length&&!pacSemPar.length){alert('Nenhum dado para exportar.');return;}
+
+    var rows=[hdr];
+    var rowsPend=[['Autorização','Aluno','Valor','Dt Lançamento','Compensação','Situação']];
+
+    dados.forEach(function(item){
+      var s=item.s, pg=item.pg;
+      var nomes=pg?pg.nomes.slice(0,3).join(' | '):'A Identificar';
+      var nParc=parseInt(s.parcelas)||1;
+      var isDebito=s.produto&&s.produto.toLowerCase().indexOf('debit')>=0;
+
+      if(item.st==='sem'){
+        // Sem par no Pacto - exportar com "A Identificar"
+        rowsPend.push([s.aut,nomes,s.vb,s.dt,'—','❓ Sem par no Pacto']);
+        return;
+      }
+
+      if(isDebito){
+        var dtPag=proxUtil(s.dt);
+        rows.push([dtPag,s.vb,nomes+' / Stone',conta,'','','Cartão Antecipação',
+          isMatriz?'Cartão - Matriz':'Cartão - Filial',nomes,'','','',s.aut||'','Débito',s.dt,'']);
+        if(s.desc>0.01) rows.push([dtPag,-s.desc,nomes+' / Stone Taxa',conta,'','',
+          'Financeiras','Taxa Cartão',nomes,'','','',s.aut||'','Taxa débito',s.dt,'']);
+      } else {
+        // Crédito: usar datas reais do Stone Recebimentos se disponível
+        if(item.parcelas&&item.parcelas.length){
+          // Usar parcelas reais com datas de vencimento originais
+          item.parcelas.forEach(function(p){
+            var obsParc=p.qtdParc>1?(p.parcNum+'/'+p.qtdParc):'';
+            rows.push([p.dtVencOrig||p.dtVenc, p.vb,
+              nomes+' / Stone', conta,'','',
+              'Cartão Antecipação', isMatriz?'Cartão - Matriz':'Cartão - Filial',
+              nomes,'','','', s.aut||'', obsParc, s.dt, '']);
+            if(p.desc>0.01) rows.push([p.dtVencOrig||p.dtVenc, -p.desc,
+              nomes+' / Stone Taxa', conta,'','',
+              'Financeiras','Taxa Cartão', nomes,'','','', s.aut||'', obsParc, s.dt,'']);
+          });
+        } else {
+          // Calcular vencimentos (Stone: 37+30*(p-1))
+          for(var p=1;p<=nParc;p++){
+            var diasVenc=37+30*(p-1);
+            var dtVenc=addDias(s.dt,diasVenc);
+            var vlParc=Math.round(s.vb/nParc*100)/100;
+            var txParc=Math.round(s.desc/nParc*100)/100;
+            var obsParc=nParc>1?(p+'/'+nParc):'';
+            rows.push([dtVenc,vlParc,nomes+' / Stone',conta,'','',
+              'Cartão Antecipação',isMatriz?'Cartão - Matriz':'Cartão - Filial',
+              nomes,'','','',s.aut||'',obsParc,s.dt,'']);
+            if(txParc>0.01) rows.push([dtVenc,-txParc,nomes+' / Stone Taxa',conta,'','',
+              'Financeiras','Taxa Cartão',nomes,'','','',s.aut||'',obsParc,s.dt,'']);
+          }
+        }
+        if(item.st==='div') rowsPend.push([s.aut,nomes,s.vb,s.dt,
+          pg?pg.comps[0]:'—','⚠️ Divergência Stone×Pacto: Pac='+moeda(pg?pg.total:0)]);
+      }
+    });
+
+    // Pacto sem par no Excel
+    pacSemPar.forEach(function(p){
+      rowsPend.push([p.aut,p.nomes[0],p.total,p.dt,p.comps[0],'📋 Só no Pacto']);
+    });
+
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),unNome);
+    if(rowsPend.length>1) XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rowsPend),'Pendências');
+
+    // Auxiliar
+    var hAux=['Data Venda','Hora','Bandeira','Produto','Parcelas','Autorização',
+              'Valor Bruto','Valor Líquido','Taxa','Alunos Pacto','Total Pacto',
+              'Diferença','Compensação','Método','Status'];
+    var rowsAux=[hAux];
+    dados.forEach(function(item){
+      var s=item.s,pg=item.pg;
+      rowsAux.push([s.dt,s.hora||'',s.bandeira,s.produto,s.parcelas,s.aut,
+        s.vb,s.vl,s.desc,pg?pg.nomes.slice(0,3).join(' | '):'',
+        pg?pg.total:'',item.dif!==null?item.dif:'',
+        pg&&pg.comps[0]?pg.comps[0]:'',item.met||'',item.st]);
+    });
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rowsAux),'Auxiliar');
+
+  } else {
+    var dados2=DADOS_ENTRADAS[pref];
+    if(!dados2||!dados2.length){alert('Rode a conferência primeiro.');return;}
+    var rows2=[hdr];
+    dados2.forEach(function(item){
+      rows2.push([item.d1,item.rv.liq,unNome+' / Stone Antecipação',conta,'','',
+        'Cartão Antecipação',isMatriz?'Cartão - Matriz':'Cartão - Filial',
+        '','','','','','Vendas: '+item.diasVenda.join('+'),item.diasVenda[0]||item.d1,'']);
+      item.diasVenda.forEach(function(dv){
+        var g=item.rv.dt_vendas[dv];
+        if(g&&g.t>0.01) rows2.push([item.d1,-g.t,unNome+' / Stone Taxa',conta,'','',
+          'Financeiras','Taxa Cartão','','','','','','Venda: '+dv,dv,'']);
+      });
+    });
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows2),unNome+' Entradas');
+    var hAux2=['Entrada Banco','Dia','Dias Venda','Stone Bruto','Taxa','Líquido','Extrato','Dif','Status'];
+    var rowsAux2=[hAux2];
+    dados2.forEach(function(item){
+      rowsAux2.push([item.d1,item.dia,item.diasVenda.join('+'),
+        item.rv.bruto,item.rv.taxa,item.rv.liq,item.totE,item.dif,item.st]);
+    });
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rowsAux2),'Auxiliar');
+  }
+
+  var dt=new Date().toLocaleDateString('pt-BR').replace(/\//g,'-');
+  XLSX.writeFile(wb,'Studio_Stone_'+unNome.replace(' ','_')+'_'+dt+'.xlsx');
+}
+function limpar(pref){
+  var mod=pref.charAt(0);
+  var tipos=mod==='v'?['pacto','stone']:['rec','ext','pac'];
+  tipos.forEach(function(t){
+    delete A[pref+'_'+t]; delete CSV[pref];
+    var cardSuf=t==='pac'?'pac':t.charAt(0);
+    var card=document.getElementById('c-'+pref+'-'+cardSuf);
+    if(card){
+      card.classList.remove('ok');
+      var labels={pacto:'Gestão de Recebíveis',stone:'Relatório de Vendas Stone',rec:'Recebível de Cartão',ext:'Extrato Stone',pac:'Gestão de Recebíveis'};
+      var hints={pacto:'GestaoRecebiveis · XLS / XLSX',stone:'Vendas detalhadas · XLSX',rec:'DATA DE VENCIMENTO + VALOR LÍQUIDO',ext:'Transferência entre contas Stone',pac:'Opcional — confirma compensação D+1'};
+      card.querySelector('.up-label').textContent=labels[t]||t;
+      card.querySelector('.up-hint').textContent=hints[t]||'';
+    }
+  });
+  var btn=document.getElementById('btn-'+pref); if(btn) btn.disabled=true;
+  var exp=document.getElementById('exp-'+pref); if(exp) exp.disabled=true;
+  var icon=mod==='v'?'💳':'🏦';
+  var el=document.getElementById('res-'+pref);
+  if(el) el.innerHTML='<div class="empty"><div class="empty-icon">'+icon+'</div>Carregue os arquivos para iniciar</div>';
+}
+</script>
+<script>
+// Trocar unidade visualmente (só cosmético - as abas controlam os dados)
+function trocarUnidade(un){
+  document.getElementById('un-m').classList.toggle('ativa', un==='m');
+  document.getElementById('un-f').classList.toggle('ativa', un==='f');
+  trocarAba('v', un);
+  trocarAba('e', un);
+}
+
+// chkBtn adaptado para 'em' e 'ef' (rec+ext obrigatórios, pac opcional)
+var _chkBtn = chkBtn;
+chkBtn = function(pref){
+  var mod = pref.charAt(0);
+  if(mod==='e'){
+    var ok = !!(A[pref+'_rec'] && A[pref+'_ext']);
+    var b = document.getElementById('btn-'+pref); if(b) b.disabled=!ok;
+  } else {
+    _chkBtn(pref);
+  }
+};
+</script>
+</body>
+</html>
