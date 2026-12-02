@@ -378,28 +378,53 @@ function chkBtn(pref){
 }
 
 /* ── PARSE PACTO ───────────────────────────────────────── */
-// Colunas: [2]=Tipo do Recebível [4]=Nome do pagador [5]=Aluno [8]=Valor [13]=Compensação [14]=Data lançamento [16]=Operadora [18]=Autorização
+// Usa mapeamento dinâmico por nome de coluna — robusto a colunas extras no início
 function parsePacto(raw){
   var TIPOS=['CARTÃO DE CRÉDITO','CARTÃO DE CREDITO','CARTÃO DE DÉBITO',
              'CARTÃO DE DEBITO','CARTÃO RECORRENTE'];
-  var out=[], hdr=0;
-  for(var i=0;i<Math.min(raw.length,5);i++){
-    if(String(raw[i][2]||'').trim()==='Tipo do Recebível'||
-       String(raw[i][1]||'').trim()==='Empresa'){hdr=i;break;}
+  var out=[], hdr=-1, ci={};
+  // Encontrar linha de header: contém 'Tipo do Recebível' em qualquer coluna
+  for(var i=0;i<Math.min(raw.length,10);i++){
+    var row=raw[i];
+    for(var j=0;j<row.length;j++){
+      if(String(row[j]||'').trim()==='Tipo do Recebível'){hdr=i;break;}
+    }
+    if(hdr>=0) break;
   }
+  if(hdr<0){return [];} // header não encontrado
+  // Montar mapa coluna → índice (normalizado sem acento, uppercase)
+  var hdrRow=raw[hdr];
+  function nk(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().trim();}
+  for(var j=0;j<hdrRow.length;j++){ci[nk(hdrRow[j])]=j;}
+  // Índices das colunas relevantes
+  var iT=ci['TIPO DO RECEBIVEL']!==undefined?ci['TIPO DO RECEBIVEL']:ci['TIPO DO RECEBI­VEL'];
+  var iV=ci['VALOR'];
+  var iN=ci['NOME DO PAGADOR'];
+  var iA=ci['NOME DO(S) ALUNO(S)']!==undefined?ci['NOME DO(S) ALUNO(S)']:ci['ALUNO'];
+  var iD=ci['DATA DO LANCAMENTO']!==undefined?ci['DATA DO LANCAMENTO']:ci['DATA DO LANÇAMENTO'];
+  var iC=ci['COMPENSACAO']!==undefined?ci['COMPENSACAO']:ci['COMPENSAÇÃO'];
+  var iU=ci['AUTORIZACAO']!==undefined?ci['AUTORIZACAO']:ci['AUTORIZAÇÃO'];
+  // Fallbacks por posição caso nomes não batem
+  if(iT===undefined) iT=2;
+  if(iV===undefined) iV=9;
+  if(iN===undefined) iN=4;
+  if(iA===undefined) iA=5;
+  if(iD===undefined) iD=15;
+  if(iC===undefined) iC=14;
+  if(iU===undefined) iU=19;
   for(var i=hdr+1;i<raw.length;i++){
     var r=raw[i]; if(!r||r.every(function(v){return !v||v==='';})){ continue; }
-    var tipo=String(r[2]||'').trim().toUpperCase();
+    var tipo=String(r[iT]||'').trim().toUpperCase();
     if(!TIPOS.some(function(t){return tipo===t;})) continue;
-    var val=num(r[8]); if(val<=0) continue;
-    var nome=String(r[3]||'').trim();
-    var aluno=String(r[4]||'').trim();
+    var val=num(r[iV]); if(val<=0) continue;
+    var nome=String(r[iN]||'').trim();
+    var aluno=String(r[iA]||'').trim();
     var display=aluno&&aluno!==nome?aluno:nome;
-    var dtLanc=parseDt(String(r[14]||''));
-    var comp=parseDt(String(r[13]||''));
+    var dtLanc=parseDt(String(r[iD]||''));
+    var comp=parseDt(String(r[iC]||''));
     if(!comp) comp=proxUtil(dtLanc);
     // Extrair autorização: 'AUT 587510 \ 0177 CC 7047' → '587510'
-    var autRaw=String(r[18]||'').trim();
+    var autRaw=String(r[iU]||'').trim();
     // Ignorar auths inválidas (links de pagamento etc)
     var autInvalida=/link|pagamento|pix|dinheiro|cheque/i.test(autRaw);
     var autMatch=autRaw.match(/AUT\s+(\d+)/i);
@@ -760,28 +785,41 @@ function rodarEntradas(un){
   // ── Pacto opcional: agrupar por DATA DE COMPENSAÇÃO (= D+1, dia em que entra no banco)
   var pacPorComp={};
   if(pacRaw){
+    // Usar mapeamento dinâmico por nome de coluna (robusto a colunas extras)
     var TIPOS=['CARTÃO DE CRÉDITO','CARTÃO DE CREDITO','CARTÃO DE DÉBITO','CARTÃO DE DEBITO','CARTÃO RECORRENTE'];
-    var hdrPac=0;
-    for(var i=0;i<Math.min(pacRaw.length,5);i++){
-      if(String(pacRaw[i][2]||'').trim()==='Tipo do Recebível'||String(pacRaw[i][1]||'').trim()==='Empresa'){hdrPac=i;break;}
+    var hdrPac=-1, ciP={};
+    function nkP(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().trim();}
+    for(var i=0;i<Math.min(pacRaw.length,10);i++){
+      for(var j=0;j<pacRaw[i].length;j++){
+        if(String(pacRaw[i][j]||'').trim()==='Tipo do Recebível'){hdrPac=i;break;}
+      }
+      if(hdrPac>=0) break;
     }
-    for(var i=hdrPac+1;i<pacRaw.length;i++){
-      var r=pacRaw[i]; if(!r||r.every(function(v){return !v||v==='';})){ continue; }
-      var tipo=String(r[2]||'').trim().toUpperCase();
-      if(!TIPOS.some(function(t){return tipo===t;})) continue;
-      var val=num(r[8]); if(val<=0) continue;
-      // DATA DO LANÇAMENTO = dia da venda (D)
-      var dtLanc=parseDt(String(r[14]||'')); if(!dtLanc) continue;
-      // COMPENSAÇÃO = dia que entra no banco (D+1)
-      var comp=parseDt(String(r[13]||'')); if(!comp) comp=proxUtil(dtLanc);
-      if(!pacPorComp[comp]) pacPorComp[comp]={bruto:0,qtd:0,alunos:[]};
-      pacPorComp[comp].bruto=Math.round((pacPorComp[comp].bruto+val)*100)/100;
-      pacPorComp[comp].qtd++;
-      var nome=String(r[4]||'').trim();
-      var aluno=String(r[5]||'').trim();
-      var display=aluno&&aluno!==nome?aluno:nome;
-      if(display&&pacPorComp[comp].alunos.indexOf(display)<0&&pacPorComp[comp].alunos.length<50)
-        pacPorComp[comp].alunos.push(display);
+    if(hdrPac>=0){
+      var hPRow=pacRaw[hdrPac];
+      for(var j=0;j<hPRow.length;j++){ciP[nkP(hPRow[j])]=j;}
+      var pT=ciP['TIPO DO RECEBIVEL']!==undefined?ciP['TIPO DO RECEBIVEL']:2;
+      var pV=ciP['VALOR']!==undefined?ciP['VALOR']:9;
+      var pD=ciP['DATA DO LANCAMENTO']!==undefined?ciP['DATA DO LANCAMENTO']:15;
+      var pC=ciP['COMPENSACAO']!==undefined?ciP['COMPENSACAO']:14;
+      var pN=ciP['NOME DO PAGADOR']!==undefined?ciP['NOME DO PAGADOR']:4;
+      var pA=ciP['NOME DO(S) ALUNO(S)']!==undefined?ciP['NOME DO(S) ALUNO(S)']:5;
+      for(var i=hdrPac+1;i<pacRaw.length;i++){
+        var r=pacRaw[i]; if(!r||r.every(function(v){return !v||v==='';})){ continue; }
+        var tipo=String(r[pT]||'').trim().toUpperCase();
+        if(!TIPOS.some(function(t){return tipo===t;})) continue;
+        var val=num(r[pV]); if(val<=0) continue;
+        var dtLanc=parseDt(String(r[pD]||'')); if(!dtLanc) continue;
+        var comp=parseDt(String(r[pC]||'')); if(!comp) comp=proxUtil(dtLanc);
+        if(!pacPorComp[comp]) pacPorComp[comp]={bruto:0,qtd:0,alunos:[]};
+        pacPorComp[comp].bruto=Math.round((pacPorComp[comp].bruto+val)*100)/100;
+        pacPorComp[comp].qtd++;
+        var nome=String(r[pN]||'').trim();
+        var aluno=String(r[pA]||'').trim();
+        var display=aluno&&aluno!==nome?aluno:nome;
+        if(display&&pacPorComp[comp].alunos.indexOf(display)<0&&pacPorComp[comp].alunos.length<50)
+          pacPorComp[comp].alunos.push(display);
+      }
     }
   }
   var temPac=Object.keys(pacPorComp).length>0;
