@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lume Finanças · Conciliação Studio 360 — Stone</title>
+<title>Lume Finanças · Conciliação Studio 360 — Stone &amp; Rede</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--gold:#c9a84c;}
@@ -109,21 +109,28 @@ tbody td{padding:7px 10px;vertical-align:middle}
   <div style="display:flex;align-items:center;gap:12px">
     <div style="width:36px;height:36px;background:var(--gold);border-radius:8px;display:grid;place-items:center;font-size:18px">🏋️</div>
     <div>
-      <div class="brand-name">Studio 360 Fit — Stone</div>
-      <div class="brand-sub">Conciliação de Cartões</div>
+      <div class="brand-name">Studio 360 Fit</div>
+      <div class="brand-sub">Conciliação de Cartões — Stone &amp; Rede</div>
     </div>
   </div>
-  <div class="unidade-sel">
-    <button class="un-btn ativa" id="un-m" onclick="trocarUnidade('m')">Studio Matriz</button>
-    <button class="un-btn" id="un-f" onclick="trocarUnidade('f')">Studio Filial</button>
+  <div class="unidade-sel" id="sel-sistema">
+    <button class="un-btn ativa" id="sys-stone" onclick="trocarSistema('stone')">💳 Stone</button>
+    <button class="un-btn" id="sys-rede" onclick="trocarSistema('rede')">🔵 Rede</button>
   </div>
   <div id="periodo-label">Aguardando arquivos</div>
 </div>
 
-<!-- NAV MÓDULOS -->
+<!-- NAV MÓDULOS (Stone) -->
 <div class="nav" id="nav-main">
   <button class="modulo ativo" id="mod-vendas" onclick="trocarMod('vendas')">💳 Conciliação de Vendas</button>
   <button class="modulo" id="mod-entradas" onclick="trocarMod('entradas')">📥 Conferência de Entradas D+1</button>
+</div>
+
+<!-- NAV MÓDULOS (Rede) -->
+<div class="nav" id="nav-rede" style="display:none">
+  <button class="modulo ativo" id="rmod-vend" onclick="trocarModRede('rmod-vend','rede-step1')">🔵 Conciliação de Vendas</button>
+  <button class="modulo" id="rmod-rec" onclick="trocarModRede('rmod-rec','rede-step2')">📋 Recebimentos</button>
+  <button class="modulo" id="rmod-rel" onclick="trocarModRede('rmod-rel','rede-step3')">📊 Relatório Meu Dinheiro</button>
 </div>
 
 <!-- SEÇÃO VENDAS -->
