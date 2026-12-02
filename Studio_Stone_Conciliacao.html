@@ -273,6 +273,110 @@ tbody td{padding:7px 10px;vertical-align:middle}
   </div>
 </div>
 
+<!-- ═══════════════════════════════════════════════════════
+     MÓDULO REDE — upload + etapas
+═══════════════════════════════════════════════════════ -->
+<div id="sec-rede" style="display:none">
+
+  <!-- UPLOAD -->
+  <div id="rede-upload">
+    <div class="info" style="margin-bottom:16px">
+      <strong>Conciliação Rede:</strong> carregue os 4 arquivos abaixo. O sistema cruza Pacto (Matriz + Filial) × Relatório de Vendas Rede pelo número de autorização e gera o relatório no formato <strong>Meu Dinheiro</strong>.
+    </div>
+    <div class="up-grid" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="up-card" id="r-uc-pm" onclick="document.getElementById('r-f-pm').click()">
+        <input type="file" id="r-f-pm" accept=".xls,.xlsx" onchange="redeSetupFile(event,'pm')">
+        <div class="tag">Pacto</div><div class="up-icon">🗂️</div>
+        <div class="up-label" id="r-fn-pm">Gestão de Recebíveis</div>
+        <div class="up-hint">Único arquivo — Matriz + Filial juntos</div>
+      </div>
+      <div class="up-card" id="r-uc-rv" onclick="document.getElementById('r-f-rv').click()">
+        <input type="file" id="r-f-rv" accept=".xls,.xlsx" onchange="redeSetupFile(event,'rv')">
+        <div class="tag" style="background:#1a3a8a">Rede</div><div class="up-icon">💳</div>
+        <div class="up-label" id="r-fn-rv">Relatório de Vendas — Rede</div>
+        <div class="up-hint">Vendas aprovadas · XLS / XLSX</div>
+      </div>
+      <div class="up-card" id="r-uc-rr" onclick="document.getElementById('r-f-rr').click()">
+        <input type="file" id="r-f-rr" accept=".xls,.xlsx" onchange="redeSetupFile(event,'rr')">
+        <div class="tag" style="background:#1a3a8a">Rede</div><div class="up-icon">🏦</div>
+        <div class="up-label" id="r-fn-rr">Relatório de Recebimentos — Rede</div>
+        <div class="up-hint">Parcelas recebidas e futuras</div>
+      </div>
+    </div>
+    <div class="barra">
+      <button class="btn btn-p" id="rede-btn-proc" onclick="redeProcessar()" disabled>⚡ Iniciar Conciliação Rede</button>
+    </div>
+  </div>
+
+  <!-- ETAPA 1 — Conciliação de Vendas -->
+  <div id="rede-step1" style="display:none">
+    <div class="barra" style="justify-content:space-between">
+      <span style="font-size:14px;font-weight:700;color:var(--navy)">Etapa 1 — Conciliação de Vendas</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-s" onclick="redeNovaAnalise()">← Nova análise</button>
+        <button class="btn btn-p" onclick="trocarModRede('rmod-rec','rede-step2')">Próximo →</button>
+      </div>
+    </div>
+    <div class="stats" id="rede-cards1"></div>
+    <div id="rede-box1"></div>
+    <div class="abas" id="rede-tabs1">
+      <button class="aba ativa" onclick="redeShowTab('rt1a',this)">✅ Conciliados <span id="rb1a"></span></button>
+      <button class="aba" onclick="redeShowTab('rt1b',this)">⚠️ Divergências <span id="rb1b"></span></button>
+      <button class="aba" onclick="redeShowTab('rt1c',this)">🔵 Só na Rede <span id="rb1c"></span></button>
+      <button class="aba" onclick="redeShowTab('rt1d',this)">📱 PIX / Outros <span id="rb1d"></span></button>
+      <button class="aba" onclick="redeShowTab('rt1f',this)">⚠️ Conta Errada <span id="rb1f"></span></button>
+    </div>
+    <div class="painel ativo" id="rt1a"><div class="tbl-wrap"><table id="rtab-conc"><thead><tr><th>Unidade</th><th>Autorização</th><th>Cliente</th><th>Operadora</th><th>Parc.</th><th>Valor Pacto</th><th>Valor Rede</th><th>Bandeira</th><th>Data Venda</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="painel" id="rt1b"><div class="info" style="background:#fff3cd;border-color:#f0a500">⚠️ Divergências encontradas. Verifique antes de prosseguir.</div><div class="tbl-wrap"><table id="rtab-div"><thead><tr><th>Unidade</th><th>Autorização</th><th>Cliente</th><th>Valor Pacto</th><th>Valor Rede</th><th>Diferença</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="painel" id="rt1c"><div class="info">Vendas aprovadas na Rede sem correspondência no Pacto.</div><div class="tbl-wrap"><table id="rtab-sr"><thead><tr><th>Unidade</th><th>NSU</th><th>Autorização</th><th>Data</th><th>Valor Bruto</th><th>Bandeira</th><th>Modalidade</th><th>Parc.</th><th>Estab.</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="painel" id="rt1d"><div class="info">PIX, Dinheiro e outros meios entram diretamente sem cruzar com a Rede.</div><div class="tbl-wrap"><table id="rtab-pix"><thead><tr><th>Unidade</th><th>Cliente</th><th>Tipo</th><th>Valor</th><th>Compensação</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="painel" id="rt1f"><div class="info" style="background:#fff3cd;border-color:#f0a500">⚠️ Depósitos na conta errada. Venda em uma unidade depositada na outra.</div><div class="tbl-wrap"><table id="rtab-ce"><thead><tr><th>Unid. Pacto</th><th>Cliente</th><th>Autorização</th><th>Bandeira</th><th>Data Venda</th><th>Parcela</th><th>Dt Recebimento</th><th>Valor Bruto</th><th>Conta Esperada</th><th>Conta Depositada</th><th>Observação</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+
+  <!-- ETAPA 2 — Recebimentos -->
+  <div id="rede-step2" style="display:none">
+    <div class="barra" style="justify-content:space-between">
+      <span style="font-size:14px;font-weight:700;color:var(--navy)">Etapa 2 — Confronto Vendas × Recebimentos</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-s" onclick="trocarModRede('rmod-vend','rede-step1')">← Etapa 1</button>
+        <button class="btn btn-p" onclick="trocarModRede('rmod-rel','rede-step3')">Próximo →</button>
+      </div>
+    </div>
+    <div class="stats" id="rede-cards2"></div>
+    <div class="abas">
+      <button class="aba ativa" onclick="redeShowTab('rt2a',this)">Todas <span id="rb2a"></span></button>
+      <button class="aba" onclick="redeShowTab('rt2b',this)">✅ Recebidas <span id="rb2b"></span></button>
+      <button class="aba" onclick="redeShowTab('rt2c',this)">🕐 A Receber <span id="rb2c"></span></button>
+      <button class="aba" onclick="redeShowTab('rt2d',this)">⚠️ Sem Recebimento <span id="rb2d"></span></button>
+    </div>
+    <div class="painel ativo" id="rt2a"><div class="tbl-wrap"><table id="rtab-pa"><thead><tr><th>Unid.</th><th>Cliente</th><th>Autorização</th><th>Data Venda</th><th>Parcela</th><th>Dt Recebimento</th><th>Valor Bruto</th><th>Taxa</th><th>Valor Líquido</th><th>Bandeira</th><th>Status</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="painel" id="rt2b"><div class="tbl-wrap"><table id="rtab-pr"><thead><tr><th>Unid.</th><th>Cliente</th><th>Autorização</th><th>Data Venda</th><th>Parcela</th><th>Dt Recebimento</th><th>Valor Bruto</th><th>Taxa</th><th>Valor Líquido</th><th>Bandeira</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="painel" id="rt2c"><div class="tbl-wrap"><table id="rtab-pf2"><thead><tr><th>Unid.</th><th>Cliente</th><th>Autorização</th><th>Data Venda</th><th>Parcela</th><th>Dt Prevista</th><th>Valor Bruto</th><th>Taxa</th><th>Valor Líquido</th><th>Bandeira</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="painel" id="rt2d"><div class="tbl-wrap"><table id="rtab-sr2"><thead><tr><th>Unid.</th><th>Cliente</th><th>Autorização</th><th>Data Venda</th><th>Valor</th><th>Bandeira</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+
+  <!-- ETAPA 3 — Relatório Meu Dinheiro -->
+  <div id="rede-step3" style="display:none">
+    <div class="barra" style="justify-content:space-between">
+      <span style="font-size:14px;font-weight:700;color:var(--navy)">Etapa 3 — Relatório Meu Dinheiro</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-s" onclick="trocarModRede('rmod-rec','rede-step2')">← Etapa 2</button>
+        <button class="btn btn-p" onclick="redeExportarExcel()">⬇ Exportar Meu Dinheiro</button>
+        <button class="btn btn-s" onclick="redeNovaAnalise()">Nova análise</button>
+      </div>
+    </div>
+    <div class="stats" id="rede-cards3"></div>
+    <div class="abas">
+      <button class="aba ativa" onclick="redeShowTab('rt3a',this)">Todos <span id="rb3a"></span></button>
+      <button class="aba" onclick="redeShowTab('rt3b',this)">Matriz <span id="rb3b"></span></button>
+      <button class="aba" onclick="redeShowTab('rt3c',this)">Filial <span id="rb3c"></span></button>
+    </div>
+    <div class="painel ativo" id="rt3a"><div class="tbl-wrap"><table id="rtab3a"><thead><tr><th>Unid.</th><th>Cliente</th><th>Dt Competência</th><th>Dt Vencimento</th><th>Dt Pagamento</th><th>Valor</th><th>Categoria</th><th>Parcela</th><th>Autorização</th><th>Status</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="painel" id="rt3b"><div class="tbl-wrap"><table id="rtab3b"><thead><tr><th>Cliente</th><th>Dt Competência</th><th>Dt Vencimento</th><th>Dt Pagamento</th><th>Valor</th><th>Categoria</th><th>Parcela</th><th>Autorização</th><th>Status</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="painel" id="rt3c"><div class="tbl-wrap"><table id="rtab3c"><thead><tr><th>Cliente</th><th>Dt Competência</th><th>Dt Vencimento</th><th>Dt Pagamento</th><th>Valor</th><th>Categoria</th><th>Parcela</th><th>Autorização</th><th>Status</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+</div><!-- /sec-rede -->
+
 <script>
 // Studio 360 Stone — adaptado de InPlace
 
@@ -1173,6 +1277,392 @@ chkBtn = function(pref){
     _chkBtn(pref);
   }
 };
+
+/* ═══════════════════════════════════════════════════════════
+   ALTERNÂNCIA DE SISTEMA — Stone ↔ Rede
+═══════════════════════════════════════════════════════════ */
+function trocarSistema(sys){
+  var isRede = sys==='rede';
+  document.getElementById('sys-stone').classList.toggle('ativa', !isRede);
+  document.getElementById('sys-rede').classList.toggle('ativa', isRede);
+  document.getElementById('nav-main').style.display = isRede ? 'none' : '';
+  document.getElementById('nav-rede').style.display = isRede ? '' : 'none';
+  // Usar !important via classe para sobrepor .secao.ativa { display:block }
+  var svend = document.getElementById('sec-vendas');
+  var sent  = document.getElementById('sec-entradas');
+  var srede = document.getElementById('sec-rede');
+  if(isRede){
+    svend.style.setProperty('display','none','important');
+    sent.style.setProperty('display','none','important');
+    srede.style.setProperty('display','block','important');
+  } else {
+    svend.style.removeProperty('display');
+    sent.style.removeProperty('display');
+    srede.style.setProperty('display','none','important');
+    // restaurar seção ativa do Stone
+    trocarMod('vendas');
+  }
+}
+
+function trocarModRede(modId, stepId){
+  ['rmod-vend','rmod-rec','rmod-rel'].forEach(function(id){
+    var el=document.getElementById(id); if(el) el.classList.remove('ativo');
+  });
+  document.getElementById(modId).classList.add('ativo');
+  ['rede-step1','rede-step2','rede-step3'].forEach(function(id){
+    var el=document.getElementById(id); if(el) el.style.display='none';
+  });
+  document.getElementById(stepId).style.display='block';
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MÓDULO REDE — código completo (namespaced como R_)
+═══════════════════════════════════════════════════════════ */
+var R_G={pm:null,pf:null,rv:null,rr:null,loaded:0,matches:[],divs:[],soRede:[],pix:[],parcelas:[],lancamentos:[],divContaErrada:[]};
+var R_CONTA_MATRIZ='993441';
+var R_CONTA_FILIAL='993672';
+var R_ESTAB_MAP={'94940010':'Matriz','95249494':'Matriz','94940126':'Filial'};
+var R_LOADED=0;
+
+function R_unidadeByEstab(codEstab){
+  var cod=String(codEstab||'').trim().replace(/\.0$/,'');
+  return R_ESTAB_MAP[cod]||'Não identificado';
+}
+function R_normAuth(a){
+  var s=String(a==null?'':a).trim();
+  if(!s||s==='nan'||s==='None'||s==='NaN'||s==='0')return '';
+  s=s.toUpperCase();
+  if(s.match(/^\d+\.0$/))s=s.replace('.0','');
+  if(s.match(/^\d+$/)){try{return String(parseInt(s));}catch(e){}}
+  return s;
+}
+function R_parseValorStr(v){
+  var s=String(v==null?'0':v).replace(/R\$|\s/g,'').trim().replace(/\./g,'').replace(',','.');
+  var n=parseFloat(s);return isNaN(n)?0:n;
+}
+function R_fmtDate(v){
+  if(!v||String(v).trim()===''||String(v).toLowerCase()==='nat')return '';
+  if(typeof v==='number'){var d=new Date(Math.round((v-25569)*86400*1000));return d.toLocaleDateString('pt-BR');}
+  var s=String(v);
+  if(s.match(/^\d{4}-\d{2}-\d{2}/)){var p=s.substring(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+  return s.substring(0,10);
+}
+function R_findCol(row,patterns){
+  var keys=Object.keys(row);
+  for(var i=0;i<keys.length;i++){var kl=keys[i].toLowerCase().replace(/[^a-z0-9 ]/g,'');for(var j=0;j<patterns.length;j++){if(kl.includes(patterns[j]))return row[keys[i]];}}
+  return '';
+}
+function R_findColExact(row,pattern){
+  var keys=Object.keys(row);
+  for(var i=0;i<keys.length;i++){var kl=keys[i].toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();if(kl===pattern)return row[keys[i]];}
+  return '';
+}
+
+function redeSetupFile(evt, key){
+  var file=evt.target.files[0]; if(!file) return;
+  document.getElementById('r-fn-'+key).textContent=file.name.length>30?file.name.substring(0,27)+'...':file.name;
+  var r=new FileReader();
+  r.onload=function(e){
+    var wb=XLSX.read(e.target.result,{type:'array',cellDates:false});
+    R_G[key]=wb;
+    document.getElementById('r-uc-'+key).classList.add('ok');
+    // 3 arquivos: pm (Pacto), rv (Vendas Rede), rr (Recebimentos Rede)
+    if(R_G.pm && R_G.rv && R_G.rr) document.getElementById('rede-btn-proc').disabled=false;
+  };
+  r.readAsArrayBuffer(file);
+}
+
+function R_parsePacto(wb,unidade){
+  var ws=wb.Sheets[wb.SheetNames[0]];
+  var rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+  var result=[];
+  rows.forEach(function(r){
+    var nome=String(r['Nome do pagador']||'').trim();
+    var valor=R_parseValorStr(r['Valor']);
+    var auth=R_normAuth(r['Autorização']);
+    var nsu=String(r['NSU']||'').trim();
+    var op=String(r['Operadora']||'').trim();
+    var comp=R_fmtDate(r['Compensação']);
+    if(comp&&comp.length===8&&comp.indexOf('/')>0){var cp=comp.split('/');if(cp[2]&&cp[2].length===2)comp=cp[0]+'/'+cp[1]+'/20'+cp[2];}
+    var opl=op.toLowerCase();
+    var isCart=op!==''&&op!=='nan'&&!opl.includes('pix')&&!opl.includes('dinheiro')&&!opl.includes('boleto')&&!opl.includes('nan');
+    var isPix=opl.includes('pix');
+    var isDin=opl.includes('dinheiro')||opl.includes('especie')||opl.includes('din');
+    if(!nome&&!valor)return;
+    result.push({nome:nome,valor:valor,auth:auth,nsu:nsu,op:op,comp:comp,isCart:isCart,isPix:isPix,isDin:isDin,unidade:unidade});
+  });
+  return result;
+}
+
+// Pacto unificado — identifica Matriz/Filial pela coluna Empresa
+// Palavras-chave: "UNID. 1" / "FILIAL" / "UNID. 2" etc.
+function R_parsePactoUnificado(wb){
+  var ws=wb.Sheets[wb.SheetNames[0]];
+  var rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+  var result=[];
+  rows.forEach(function(r){
+    var empresa=String(r['Empresa']||'').toUpperCase();
+    // Detectar unidade pelo nome da empresa
+    var unidade='Matriz';
+    if(empresa.indexOf('FILIAL')>=0||empresa.indexOf('UNID. 2')>=0||empresa.indexOf('UNID.2')>=0||empresa.indexOf('UNIDADE 2')>=0) unidade='Filial';
+    var nome=String(r['Nome do pagador']||'').trim();
+    var valor=R_parseValorStr(r['Valor']);
+    var auth=R_normAuth(r['Autorização']);
+    var nsu=String(r['NSU']||'').trim();
+    var op=String(r['Operadora']||'').trim();
+    var comp=R_fmtDate(r['Compensação']);
+    if(comp&&comp.length===8&&comp.indexOf('/')>0){var cp=comp.split('/');if(cp[2]&&cp[2].length===2)comp=cp[0]+'/'+cp[1]+'/20'+cp[2];}
+    var opl=op.toLowerCase();
+    var isCart=op!==''&&op!=='nan'&&!opl.includes('pix')&&!opl.includes('dinheiro')&&!opl.includes('boleto')&&!opl.includes('nan');
+    var isPix=opl.includes('pix');
+    var isDin=opl.includes('dinheiro')||opl.includes('especie')||opl.includes('din');
+    if(!nome&&!valor)return;
+    result.push({nome:nome,valor:valor,auth:auth,nsu:nsu,op:op,comp:comp,isCart:isCart,isPix:isPix,isDin:isDin,unidade:unidade,empresa:empresa});
+  });
+  return result;
+}
+
+function R_parseRedeVendas(wb){
+  var sn=wb.SheetNames.find(function(s){return s.toLowerCase().includes('venda');})||wb.SheetNames[0];
+  var rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:'',range:1});
+  var result=[];
+  rows.forEach(function(r){
+    var status=String(R_findCol(r,['status da venda','status'])||'').toLowerCase();
+    if(status&&!status.includes('aprov'))return;
+    var auth=R_normAuth(R_findCol(r,['autorizao auto','da autorizao']));
+    var nsu=String(R_findCol(r,['nsucv','nsu'])||'').trim();
+    var valor=parseFloat(R_findCol(r,['valor da venda original','valor original']))||0;
+    var valorLiq=parseFloat(R_findCol(r,['valor lquido']))||0;
+    var data=R_fmtDate(R_findCol(r,['data da venda']));
+    var band=String(R_findCol(r,['bandeira'])||'').trim();
+    var mod=String(R_findCol(r,['modalidade'])||'').trim();
+    var parc=String(R_findCol(r,['de parcelas'])||'1').trim();
+    var estab=String(R_findCol(r,['nome do estabelecimento'])||'').trim();
+    var codEstab=String(R_findCol(r,['nmero do estabelecimento','numero do estabelecimento'])||'').trim();
+    if(codEstab==='nan'||codEstab==='None') codEstab='';
+    if(!auth&&!nsu&&!valor)return;
+    result.push({auth:auth,nsu:nsu,valor:valor,valorLiq:valorLiq,data:data,band:band,mod:mod,parc:parc,estab:estab,codEstab:codEstab});
+  });
+  return result;
+}
+
+function R_parseRedeReceb(wb){
+  var pags=[];
+  wb.SheetNames.forEach(function(sn){
+    var snl=sn.toLowerCase().replace(/[^a-z0-9 ]/g,'');
+    if(!snl.includes('pagamento')&&!snl.includes('futuro'))return;
+    var isFut=snl.includes('futuro');
+    var rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:'',range:1});
+    rows.forEach(function(r){
+      var auth=R_normAuth(R_findCol(r,['da autorizao','autorizao']));
+      if(!auth)return;
+      var bruto=parseFloat(R_findCol(r,['valor bruto da parcela original']))||0;
+      var liq=parseFloat(R_findCol(r,['valor lquido da parcela']))||0;
+      var taxa=Math.round((bruto-liq)*100)/100;
+      var dtRec=isFut?R_fmtDate(R_findCol(r,['data prevista','prevista do recebimento'])):R_fmtDate(R_findCol(r,['data do recebimento']));
+      var dtVenda=R_fmtDate(R_findCol(r,['data original da venda']));
+      var band=String(R_findCol(r,['bandeira'])||'').trim();
+      var conta=String(R_findCol(r,['contacorrente','conta corrente','conta-corrente'])||'').trim();
+      var codEstab=String(R_findColExact(r,'estabelecimento')||'').trim().replace('.0','');
+      if(codEstab==='nan'||codEstab==='None') codEstab='';
+      var parc=String(R_findColExact(r,'parcela')||R_findCol(r,['nr parcela','num parcela'])||'1').trim();
+      var numParc=String(R_findCol(r,['de parcelas'])||'1').trim();
+      if(!bruto)return;
+      pags.push({auth:auth,bruto:bruto,taxa:taxa,liq:liq,dtRec:dtRec,dtVenda:dtVenda,band:band,conta:conta,codEstab:codEstab,parc:parc,numParc:numParc,isPago:!isFut,isFuturo:isFut});
+    });
+  });
+  return pags;
+}
+
+function redeProcessar(){
+  try{
+    // Único Pacto com Matriz+Filial — identifica unidade pela coluna Empresa
+    var pactoAll=R_parsePactoUnificado(R_G.pm);
+    var redeV=R_parseRedeVendas(R_G.rv);
+    var redeR=R_parseRedeReceb(R_G.rr);
+    var datas=redeV.map(function(r){return r.data;}).filter(Boolean).sort();
+    if(datas.length) document.getElementById('periodo-label').textContent=datas[0]+' → '+datas[datas.length-1];
+    var pactoMap={};
+    pactoAll.forEach(function(p){
+      if(!p.isCart||!p.auth)return;
+      if(!pactoMap[p.auth])pactoMap[p.auth]={valor:0,registros:[],nome:p.nome,op:p.op,unidade:p.unidade};
+      pactoMap[p.auth].valor+=p.valor;
+      pactoMap[p.auth].registros.push(p);
+      if(p.nome)pactoMap[p.auth].nome=p.nome;
+    });
+    var redeMap={};
+    redeV.forEach(function(r){
+      if(!r.auth)return;
+      if(!redeMap[r.auth])redeMap[r.auth]={valor:0,valorLiq:0,registros:[]};
+      redeMap[r.auth].valor+=r.valor;
+      redeMap[r.auth].valorLiq+=r.valorLiq;
+      redeMap[r.auth].registros.push(r);
+    });
+    var allKeys={};
+    Object.keys(pactoMap).forEach(function(k){allKeys[k]=true;});
+    Object.keys(redeMap).forEach(function(k){allKeys[k]=true;});
+    R_G.matches=[];R_G.divs=[];R_G.soRede=[];R_G.pix=[];R_G.divContaErrada=[];
+    Object.keys(allKeys).forEach(function(k){
+      var p=pactoMap[k],r=redeMap[k];
+      if(p&&r){
+        var diff=Math.abs(p.valor-r.valor);
+        var item={auth:k,nome:p.nome,op:p.op,unidade:p.unidade,numPacto:p.registros.length,vPacto:p.valor,vRede:r.valor,vRedeLiq:r.valorLiq,data:r.registros[0].data,band:r.registros[0].band,diff:diff,ok:diff<0.05};
+        if(item.ok)R_G.matches.push(item);else R_G.divs.push(item);
+      }else if(r){
+        r.registros.forEach(function(reg){reg.unidade=R_unidadeByEstab(reg.codEstab);R_G.soRede.push(reg);});
+      }
+    });
+    pactoAll.forEach(function(p){if(!p.isCart)R_G.pix.push(p);});
+    var recMap={};
+    redeR.forEach(function(pg){if(!recMap[pg.auth])recMap[pg.auth]=[];recMap[pg.auth].push(pg);});
+    R_G.parcelas=[];
+    var authConc={};
+    R_G.matches.forEach(function(m){authConc[m.auth]=m;});
+    R_G.divs.forEach(function(m){authConc[m.auth]=m;});
+    Object.keys(authConc).forEach(function(k){
+      var m=authConc[k];
+      var parcs=recMap[k]||[];
+      if(!parcs.length){
+        R_G.parcelas.push({unidade:m.unidade,nome:m.nome,auth:k,dataVenda:m.data,parc:'1/1',dtRec:'',bruto:m.vRede,taxa:0,liq:m.vRede,band:m.band,isPago:false,isFuturo:false,semRec:true,codEstab:'',obsContaErrada:''});
+      }else{
+        parcs.forEach(function(pg){
+          var contaEsp=m.unidade==='Matriz'?R_CONTA_MATRIZ:R_CONTA_FILIAL;
+          var contaReal=pg.conta||'';
+          var contaErrada=contaReal&&contaReal!==contaEsp;
+          var obsContaErrada='';
+          if(contaErrada){
+            var dest=contaReal===R_CONTA_MATRIZ?'Matriz':'Filial';
+            obsContaErrada='⚠️ Venda da '+m.unidade+' depositada na '+dest;
+            R_G.divContaErrada.push({unidade:m.unidade,nome:m.nome,auth:k,dataVenda:m.data,band:pg.band||m.band,contaEsperada:contaEsp,contaReal:contaReal,dtRec:pg.dtRec,bruto:pg.bruto,parc:pg.parc+'/'+pg.numParc,obs:obsContaErrada});
+          }
+          R_G.parcelas.push({unidade:m.unidade,nome:m.nome,auth:k,dataVenda:m.data,parc:pg.parc+'/'+pg.numParc,dtRec:pg.dtRec,bruto:pg.bruto,taxa:pg.taxa,liq:pg.liq,band:pg.band||m.band,conta:contaReal,codEstab:String(pg.codEstab||''),contaErrada:contaErrada,obsContaErrada:obsContaErrada,isPago:pg.isPago,isFuturo:pg.isFuturo,semRec:false});
+        });
+      }
+    });
+    R_G.lancamentos=[];
+    R_G.pix.forEach(function(p){
+      var cat=p.isPix?'PIX Recebido':p.isDin?'Dinheiro Recebido':'Outros Recebimentos';
+      R_G.lancamentos.push({unidade:p.unidade,nome:p.nome,auth:p.auth||p.nsu||'—',band:'—',codEstab:'',dtComp:p.comp,dtVenc:p.comp,dtRec:p.comp,tipo:cat,valor:p.valor,parc:'1/1',status:'Recebido',obsContaErrada:'',isPix:true});
+    });
+    R_G.soRede.forEach(function(r){
+      R_G.lancamentos.push({unidade:r.unidade||'Não identificado',nome:'Não identificado no Pacto',auth:r.auth||r.nsu||'—',band:r.band,codEstab:r.codEstab||'',dtComp:r.data,dtVenc:'',dtRec:'',parc:(r.parc||'1')+'/1',tipo:'Não identificado',valor:r.valor,status:'⚠️ Sem par no Pacto',obsContaErrada:'',isPix:false,soRede:true});
+    });
+    R_G.parcelas.filter(function(p){return !p.semRec;}).forEach(function(p){
+      var st=p.isPago?'Recebido':'A receber';
+      R_G.lancamentos.push({unidade:p.unidade,nome:p.nome,auth:p.auth,band:p.band,codEstab:p.codEstab||'',dtComp:p.dataVenda,dtVenc:p.dtRec||'',dtRec:p.isPago?p.dtRec:'',parc:p.parc,tipo:'A Receber',valor:p.bruto,status:st,obsContaErrada:p.obsContaErrada||''});
+      if(p.taxa>0){
+        R_G.lancamentos.push({unidade:p.unidade,nome:p.nome,auth:p.auth,band:p.band,codEstab:p.codEstab||'',dtComp:p.dataVenda,dtVenc:p.dtRec||'',dtRec:p.isPago?p.dtRec:'',parc:p.parc,tipo:'Taxa (Pagar)',valor:-p.taxa,status:p.isPago?'Pago':'A pagar',obsContaErrada:p.obsContaErrada||''});
+      }
+    });
+    redeRenderE1();redeRenderE2();redeRenderE3();
+    document.getElementById('rede-upload').style.display='none';
+    trocarModRede('rmod-vend','rede-step1');
+  }catch(e){alert('Erro Rede: '+e.message);}
+}
+
+function redeStatCard(el, items){
+  el.innerHTML='';
+  items.forEach(function(x){el.innerHTML+='<div class="stat"><div class="stat-l">'+x.lbl+'</div><div style="font-size:22px;font-weight:800;color:var(--navy);margin:2px 0">'+x.val+'</div><div class="stat-l">'+x.sub+'</div></div>';});
+}
+function R_chip(u){return u==='Matriz'?'<span class="badge b-ok">Mtz</span>':'<span class="badge b-az">Fil</span>';}
+
+function redeRenderE1(){
+  var c=document.getElementById('rede-cards1');
+  var tPac=R_G.matches.reduce(function(s,m){return s+m.vPacto;},0)+R_G.divs.reduce(function(s,m){return s+m.vPacto;},0);
+  var tPix=R_G.pix.reduce(function(s,p){return s+p.valor;},0);
+  redeStatCard(c,[{lbl:'✅ Conciliados',val:R_G.matches.length,sub:'autorizações OK'},{lbl:'⚠️ Divergências',val:R_G.divs.length,sub:R_G.divs.length?'Verificar':'Nenhuma'},{lbl:'Total Pacto Cartão',val:moeda(tPac),sub:'Matriz + Filial'},{lbl:'🔵 Só na Rede',val:R_G.soRede.length,sub:'sem par'},{lbl:'📱 PIX / Outros',val:moeda(tPix),sub:R_G.pix.length+' registros'}]);
+  document.getElementById('rb1a').textContent='('+R_G.matches.length+')';
+  document.getElementById('rb1b').textContent='('+R_G.divs.length+')';
+  document.getElementById('rb1c').textContent='('+R_G.soRede.length+')';
+  document.getElementById('rb1d').textContent='('+R_G.pix.length+')';
+  document.getElementById('rb1f').textContent='('+R_G.divContaErrada.length+')';
+  document.getElementById('rede-box1').innerHTML=R_G.divs.length===0?'<div class="info">✅ Nenhuma divergência!</div>':'<div class="info" style="background:#fff3cd;border-color:#f0a500">⚠️ '+R_G.divs.length+' divergência(s).</div>';
+  document.querySelector('#rtab-conc tbody').innerHTML=R_G.matches.map(function(m){return '<tr><td>'+R_chip(m.unidade)+'</td><td class="mono">'+m.auth+'</td><td>'+(m.nome||'—')+'</td><td class="mono" style="font-size:11px">'+(m.op||'—')+'</td><td style="text-align:center">'+(m.numPacto>1?m.numPacto+'×':'1×')+'</td><td class="val">'+moeda(m.vPacto)+'</td><td class="val">'+moeda(m.vRede)+'</td><td style="font-size:11px">'+(m.band||'—')+'</td><td class="mono" style="font-size:11px">'+m.data+'</td></tr>';}).join('');
+  document.querySelector('#rtab-div tbody').innerHTML=R_G.divs.map(function(m){return '<tr class="r-warn"><td>'+R_chip(m.unidade)+'</td><td class="mono">'+m.auth+'</td><td>'+(m.nome||'—')+'</td><td class="val">'+moeda(m.vPacto)+'</td><td class="val">'+moeda(m.vRede)+'</td><td class="val" style="color:var(--err)">'+moeda(m.diff)+'</td></tr>';}).join('');
+  document.querySelector('#rtab-sr tbody').innerHTML=R_G.soRede.map(function(r){return '<tr><td>'+(r.unidade==='Matriz'?'<span class="badge b-ok">Mtz</span>':r.unidade==='Filial'?'<span class="badge b-az">Fil</span>':'<span class="badge b-err">?</span>')+'</td><td class="mono" style="font-size:11px">'+(r.nsu||'—')+'</td><td class="mono">'+(r.auth||'—')+'</td><td class="mono" style="font-size:11px">'+r.data+'</td><td class="val">'+moeda(r.valor)+'</td><td style="font-size:11px">'+(r.band||'—')+'</td><td style="font-size:11px">'+(r.mod||'—')+'</td><td style="text-align:center">'+(r.parc||'1')+'×</td><td class="mono" style="font-size:11px">'+(r.codEstab||'—')+'</td></tr>';}).join('');
+  document.querySelector('#rtab-pix tbody').innerHTML=R_G.pix.map(function(p){return '<tr><td>'+R_chip(p.unidade)+'</td><td>'+(p.nome||'—')+'</td><td>'+(p.isPix?'PIX':p.isDin?'Dinheiro':(p.op||'Outros'))+'</td><td class="val">'+moeda(p.valor)+'</td><td class="mono" style="font-size:11px">'+(p.comp||'—')+'</td></tr>';}).join('');
+  document.querySelector('#rtab-ce tbody').innerHTML=R_G.divContaErrada.map(function(d){return '<tr class="r-warn"><td>'+R_chip(d.unidade)+'</td><td>'+(d.nome||'—')+'</td><td class="mono">'+d.auth+'</td><td>'+(d.band||'—')+'</td><td class="mono" style="font-size:11px">'+d.dataVenda+'</td><td style="text-align:center">'+d.parc+'</td><td class="mono" style="font-size:11px">'+d.dtRec+'</td><td class="val">'+moeda(d.bruto)+'</td><td class="mono" style="color:var(--ok)">'+d.contaEsperada+'</td><td class="mono" style="color:var(--err)">'+d.contaReal+'</td><td style="font-size:11px">'+d.obs+'</td></tr>';}).join('');
+}
+
+function redeRenderE2(){
+  var rec=R_G.parcelas.filter(function(p){return p.isPago;});
+  var fut=R_G.parcelas.filter(function(p){return p.isFuturo;});
+  var sem=R_G.parcelas.filter(function(p){return p.semRec;});
+  redeStatCard(document.getElementById('rede-cards2'),[{lbl:'Total Parcelas',val:R_G.parcelas.length,sub:'recebidas + futuras'},{lbl:'✅ Recebidas',val:rec.length,sub:moeda(rec.reduce(function(s,p){return s+p.liq;},0))},{lbl:'🕐 A Receber',val:fut.length,sub:moeda(fut.reduce(function(s,p){return s+p.bruto;},0))},{lbl:'Total Bruto',val:moeda(R_G.parcelas.reduce(function(s,p){return s+p.bruto;},0)),sub:''},{lbl:'Total Taxa',val:moeda(R_G.parcelas.reduce(function(s,p){return s+p.taxa;},0)),sub:'a pagar Rede'}]);
+  document.getElementById('rb2a').textContent='('+R_G.parcelas.length+')';
+  document.getElementById('rb2b').textContent='('+rec.length+')';
+  document.getElementById('rb2c').textContent='('+fut.length+')';
+  document.getElementById('rb2d').textContent='('+sem.length+')';
+  var rowP=function(p,ws){var sc=p.semRec?'<span class="badge b-warn">Sem receb.</span>':p.isPago?'<span class="badge b-ok">Recebida</span>':'<span class="badge b-rec">A receber</span>';var base='<td>'+R_chip(p.unidade)+'</td><td>'+(p.nome||'—')+'</td><td class="mono">'+p.auth+'</td><td class="mono" style="font-size:11px">'+p.dataVenda+'</td><td style="text-align:center">'+p.parc+'</td><td class="mono" style="font-size:11px">'+(p.dtRec||'—')+'</td><td class="val">'+moeda(p.bruto)+'</td><td class="val" style="color:var(--err)">'+(p.taxa>0?'−'+moeda(p.taxa):'—')+'</td><td class="val" style="color:var(--ok)">'+moeda(p.liq)+'</td><td style="font-size:11px">'+(p.band||'—')+'</td>';return '<tr>'+base+(ws?'<td>'+sc+'</td>':'')+'</tr>';};
+  document.querySelector('#rtab-pa tbody').innerHTML=R_G.parcelas.map(function(p){return rowP(p,true);}).join('');
+  document.querySelector('#rtab-pr tbody').innerHTML=rec.map(function(p){return rowP(p,false);}).join('');
+  document.querySelector('#rtab-pf2 tbody').innerHTML=fut.map(function(p){return rowP(p,false);}).join('');
+  document.querySelector('#rtab-sr2 tbody').innerHTML=sem.map(function(p){return '<tr class="r-warn"><td>'+R_chip(p.unidade)+'</td><td>'+(p.nome||'—')+'</td><td class="mono">'+p.auth+'</td><td class="mono" style="font-size:11px">'+p.dataVenda+'</td><td class="val">'+moeda(p.bruto)+'</td><td style="font-size:11px">'+(p.band||'—')+'</td></tr>';}).join('');
+}
+
+function redeRenderE3(){
+  var mtz=R_G.lancamentos.filter(function(l){return l.unidade==='Matriz';});
+  var fil=R_G.lancamentos.filter(function(l){return l.unidade==='Filial';});
+  var tRec=R_G.lancamentos.filter(function(l){return l.valor>0;}).reduce(function(s,l){return s+l.valor;},0);
+  var tPag=R_G.lancamentos.filter(function(l){return l.valor<0;}).reduce(function(s,l){return s+Math.abs(l.valor);},0);
+  redeStatCard(document.getElementById('rede-cards3'),[{lbl:'Total Lançamentos',val:R_G.lancamentos.length,sub:'linhas'},{lbl:'↑ Cartão (bruto)',val:moeda(tRec),sub:'valor total'},{lbl:'↓ Taxas',val:moeda(tPag),sub:'total negativo'},{lbl:'Matriz',val:mtz.length,sub:'lançamentos'},{lbl:'Filial',val:fil.length,sub:'lançamentos'}]);
+  document.getElementById('rb3a').textContent='('+R_G.lancamentos.length+')';
+  document.getElementById('rb3b').textContent='('+mtz.length+')';
+  document.getElementById('rb3c').textContent='('+fil.length+')';
+  var rowL=function(l,cu){var isTaxa=l.valor<0;var catLabel=l.isPix?l.tipo:(isTaxa?'Taxa Cartão':l.soRede?'Não identificado':'Cartão Antecipação');var dtPag=l.dtRec?'<span class="mono" style="font-size:11px">'+l.dtRec+'</span>':'—';var stBadge=(l.status.includes('Receb')||l.status.includes('Pago'))?'<span class="badge b-ok">'+l.status+'</span>':'<span class="badge b-rec">'+l.status+'</span>';return '<tr>'+(cu?'<td>'+R_chip(l.unidade)+'</td>':'')+'<td>'+(l.nome||'—')+'</td><td class="mono" style="font-size:11px">'+(l.dtComp||'—')+'</td><td class="mono" style="font-size:11px">'+(l.dtVenc||'—')+'</td><td>'+dtPag+'</td><td class="val" style="color:'+(isTaxa?'var(--err)':'var(--ok)')+'">'+(isTaxa?'−':'')+moeda(Math.abs(l.valor))+'</td><td style="font-size:11px">'+catLabel+'</td><td style="text-align:center;font-size:11px">'+l.parc+'</td><td class="mono" style="font-size:11px">'+(l.auth||'—')+'</td><td>'+stBadge+'</td></tr>';};
+  document.querySelector('#rtab3a tbody').innerHTML=R_G.lancamentos.map(function(l){return rowL(l,true);}).join('');
+  document.querySelector('#rtab3b tbody').innerHTML=mtz.map(function(l){return rowL(l,false);}).join('');
+  document.querySelector('#rtab3c tbody').innerHTML=fil.map(function(l){return rowL(l,false);}).join('');
+}
+
+function redeShowTab(id,btn){
+  var pane=document.getElementById(id);
+  var step=pane.closest('[id^="rede-step"]');
+  step.querySelectorAll('.painel').forEach(function(p){p.classList.remove('ativo');});
+  btn.closest('.abas').querySelectorAll('.aba').forEach(function(a){a.classList.remove('ativa');});
+  pane.classList.add('ativo');btn.classList.add('ativa');
+}
+
+var hMD=['Data','Valor','Descrição','Conta','Conta transferência','Cartão','Categoria','Subcategoria','Contato','Centro','Projeto','Forma','N.Documento','Observações','Data Competência','Tags'];
+function redeExportarExcel(){
+  var wb=XLSX.utils.book_new();
+  function buildMD(lancs){
+    var rows=[hMD];
+    lancs.forEach(function(l){
+      var isTaxa=l.valor<0;
+      var conta=l.isPix&&l.tipo==='Dinheiro Recebido'?(l.unidade==='Matriz'?'Dinheiro Matriz':'Dinheiro Filial'):(l.unidade==='Matriz'?'Itaú Matriz':'Itaú Filial');
+      var cat='',subcat='';
+      if(l.isPix){if(l.tipo==='PIX Recebido'){cat='Pix';subcat=l.unidade==='Matriz'?'Pix - Matriz':'Pix - Filial';}else if(l.tipo==='Dinheiro Recebido'){cat='Dinheiro';subcat='';}else{cat=l.tipo;subcat='';}}
+      else if(isTaxa){cat='Financeiras';subcat='Taxa Cartão';}
+      else if(l.soRede){cat='Não identificado';subcat='Cod. Estab: '+(l.codEstab||'—');}
+      else{cat='Cartão Antecipação';subcat=l.unidade==='Matriz'?'Cartão - Matriz':'Cartão - Filial';}
+      var obs=l.parc&&l.parc!=='1/1'&&l.parc!=='undefined'?l.parc:'';
+      if(l.obsContaErrada) obs=(obs?obs+' | ':'')+l.obsContaErrada;
+      var codE=l.codEstab&&l.codEstab!=='MATRIZ'&&l.codEstab!=='FILIAL'&&l.codEstab!==''?l.codEstab:'';
+      rows.push([l.dtRec||l.dtVenc||'',l.valor,(l.nome||'')+(codE?' / '+codE:''),conta,'','',cat,subcat,l.nome||'','','','',l.auth||'',obs,l.dtComp||'','']);
+    });
+    return rows;
+  }
+  var mtz=R_G.lancamentos.filter(function(l){return l.unidade==='Matriz';});
+  var fil=R_G.lancamentos.filter(function(l){return l.unidade==='Filial';});
+  if(mtz.length) XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(buildMD(mtz)),'Rede - Matriz');
+  if(fil.length) XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(buildMD(fil)),'Rede - Filial');
+  XLSX.writeFile(wb,'Lume_MeuDinheiro_Rede_'+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.xlsx');
+}
+
+function redeNovaAnalise(){
+  R_G={pm:null,rv:null,rr:null,matches:[],divs:[],soRede:[],pix:[],parcelas:[],lancamentos:[],divContaErrada:[]};
+  R_LOADED=0;
+  document.getElementById('rede-btn-proc').disabled=true;
+  ['pm','rv','rr'].forEach(function(k){
+    var uc=document.getElementById('r-uc-'+k); if(uc) uc.classList.remove('ok');
+    var inp=document.getElementById('r-f-'+k); if(inp) inp.value='';
+    var fn=document.getElementById('r-fn-'+k);
+    if(fn) fn.textContent=k==='pm'?'Gestão de Recebíveis':k==='rv'?'Relatório de Vendas — Rede':'Relatório de Recebimentos — Rede';
+  });
+  document.getElementById('rede-upload').style.display='';
+  ['rede-step1','rede-step2','rede-step3'].forEach(function(id){document.getElementById(id).style.display='none';});
+}
 </script>
 </body>
 </html>
