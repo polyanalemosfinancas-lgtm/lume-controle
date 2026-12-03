@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="pt-BR" translate="no">
-<head><meta charset="UTF-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<head><meta charset="UTF-8"><meta name="google" content="notranslate"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Studio Fit 360 · Jan–Nov 2026</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -51,7 +51,6 @@ sup{font-size:9px;color:var(--muted);cursor:help}
   <div class="tab" onclick="showTab('fat')">Faturamento</div>
   <div class="tab" onclick="showTab('flx')">Fluxo 2026</div>
   <div class="tab" onclick="showTab('imp')">Impostos</div>
-  <div class="tab" onclick="showTab('ana')">Análise</div>
 </div>
 <div class="content">
 
@@ -273,23 +272,6 @@ sup{font-size:9px;color:var(--muted);cursor:help}
   <div class="note">Fonte: Levantamento Studio (conferido com o Relatório de Situação Fiscal da Receita Federal de 01/12/2026: PIS, COFINS, IRPJ, CSLL e CP Patronal batem, com diferença de centavos de juros) e Certidão Positiva Municipal (PBH, 01/12/2026). O Relatório de Situação Fiscal lista PIS, COFINS, IRPJ e CSLL em aberto desde Fev/2026 (3º trimestre de IRPJ vencido em 30/10/2026).</div>
 </div>
 
-<div class="panel" id="ana">
-  <div class="analise">
-    <h3>Análise Financeira — Studio Fit 360 · Jan–Nov 2026</h3>
-    <h4>Visão Geral</h4>
-    <p>Faturamento consolidado Jan–Nov/2026: <strong>R$ 702,664</strong> (Matriz R$317,992 + Filial R$384,672). Resultado de caixa acumulado: <strong>Matriz +R$7,190</strong> e <strong>Filial −R$21</strong>. O resultado inclui os empréstimos entre unidades e com a J. Costabile (ver Fluxo 2026).</p>
-    <div class="warn"><strong>Passivo fiscal:</strong> R$142.275,27 em débitos (federal R$136.809,83 + municipal R$5.465,44). Dívida ativa de R$93.107,63 é o maior item.</div>
-    <h4>Matriz vs Filial</h4>
-    <table style="margin-bottom:0"><thead><tr><th>Indicador</th><th>Matriz</th><th>Filial</th></tr></thead><tbody>
-      <tr><td>Faturamento Jan→Nov</td><td>R$ 50k → R$ 31k</td><td>R$ 52k → R$ 30k</td></tr>
-      <tr><td>Faturamento Set–Nov (média mensal)</td><td>R$ 25,255</td><td>R$ 23,482</td></tr>
-      <tr><td>Resultado acumulado</td><td class="pos">R$7,190</td><td class="neg">(R$21)</td></tr>
-    </tbody></table>
-    <div class="note" style="margin-top:10px">Desde Set/2026 os recebimentos de cartão chegam por transferência das contas Stone e aparecem na linha "Cartão Stone (transferência)"; a transferência chega líquida da taxa. A taxa da Stone (MDR + antecipação, conforme relatório de recebimentos da Stone) foi somada de volta na receita e lançada em Taxa de cartão, para a receita de cartão aparecer pelo valor bruto. O Resultado não muda. Em Ago/2026 da Matriz, o aporte de R$14.047 foi separado da linha Pix (aportes de Jan–Jul seguem dentro de Receita - Pix).</div>
-  </div>
-</div>
-
-</div>
 <script>
 function showTab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById(id).classList.add('active');event.target.classList.add('active');}
 function showSub(btn,showId,hideId,classOn,classOff){document.getElementById(showId).classList.add('active');document.getElementById(hideId).classList.remove('active');btn.classList.add(classOn);btn.parentElement.querySelectorAll('.stab').forEach(s=>{if(s!==btn)s.className='stab';});}
