@@ -1,0 +1,290 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manual do Lume Conecta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0D2137;--gold:#C9A84C;--gold2:#A8873A;--ink:#1d2733;--muted:#5d6b7a;--line:#e3e6ea;--soft:#f6f4ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:Jost,system-ui,sans-serif;color:var(--ink);background:#fff;font-size:15.5px;line-height:1.6}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 20px;background:var(--navy);color:#fff}
+.bar b{font-weight:500;letter-spacing:.02em}.bar button{font:inherit;background:var(--gold);color:var(--navy);border:0;border-radius:8px;padding:7px 14px;font-weight:600;cursor:pointer}
+.cover{background:var(--navy);color:#fff;text-align:center;padding:64px 24px 56px}
+.cover img{width:150px;height:auto}
+.cover h1{font-weight:500;font-size:40px;margin:28px 0 6px;letter-spacing:.01em}
+.cover h1 span{color:var(--gold)}
+.cover p{margin:0;color:#c9d2dc;font-size:17px}
+.cover .rule{width:80px;height:2px;background:var(--gold);margin:22px auto}
+.cover small{color:var(--gold);letter-spacing:.18em;text-transform:uppercase;font-size:12px}
+main{max-width:900px;margin:0 auto;padding:36px 24px 80px}
+.toc{background:var(--soft);border-left:4px solid var(--gold);border-radius:8px;padding:18px 22px;margin-bottom:28px}
+.toc h3{margin:0 0 8px;font-weight:600;color:var(--navy);font-size:16px;letter-spacing:.04em;text-transform:uppercase}
+.toc ul{margin:0;padding-left:18px;columns:2;column-gap:28px}.toc a{color:var(--ink);text-decoration:none}.toc a:hover{color:var(--gold2)}
+h2{color:var(--navy);font-weight:600;font-size:25px;margin:44px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--gold)}
+h2:first-of-type{margin-top:8px}
+strong{color:var(--navy);font-weight:600}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:14px}
+th{background:var(--navy);color:#fff;text-align:left;font-weight:500;padding:8px 10px}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#fafbfc}
+figure{margin:18px 0 22px}figure img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 18px rgba(13,33,55,.08)}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px;text-align:center}
+ol li,ul li{margin:4px 0}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin-top:48px;border-top:1px solid var(--line);padding-top:16px}
+@media (max-width:640px){.cover h1{font-size:30px}.toc ul{columns:1}main{padding:24px 16px 60px}}
+@page{size:A4;margin:16mm 14mm 18mm}@page:first{margin:0}
+@media print{.bar{display:none}body{font-size:11pt}.cover{height:296mm;display:flex;flex-direction:column;justify-content:center;margin:0;padding:0 20mm;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ main{padding:0;max-width:none}h2{break-before:page;margin-top:0}.toc{break-after:page}figure,table,tr{break-inside:avoid}figure img{box-shadow:none}
+ th,.toc,.cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<div class="bar"><b>Manual do Lume Conecta</b><button type="button" onclick="window.print()">Baixar PDF</button></div>
+<section class="cover"><img src="manual/logo_lume.png" alt="Lume Finanças"><h1>Manual do <span>Lume Conecta</span></h1><div class="rule"></div><p>Guia da equipe para o fechamento financeiro mensal dos clientes</p><p style="margin-top:28px"><small>Lume Finanças · BPO Financeiro · dezembro de 2026</small></p></section>
+<main><nav class="toc"><h3>Neste manual</h3><ul><li><a href="#s1">O mês de um cliente, em ordem</a></li><li><a href="#s2">Primeiros passos</a></li><li><a href="#s3">1. Conferência de vendas</a></li><li><a href="#s4">2. Lançamentos de caixa</a></li><li><a href="#s5">3. Contas a pagar e a receber: dar baixa</a></li><li><a href="#s6">4. Cartões de crédito</a></li><li><a href="#s7">5. Conciliação bancária</a></li><li><a href="#s8">6. Pendências</a></li><li><a href="#s9">7. Relatórios e liberação para o cliente</a></li><li><a href="#s10">8. Cadastros e configuração</a></li><li><a href="#s11">Dúvidas comuns</a></li></ul><p style="color:var(--muted);font-size:13px;margin:12px 0 0">As imagens usam uma empresa de exemplo, sem dados reais de clientes.</p></nav>
+<h2 id="s1">O mês de um cliente, em ordem</h2>
+<p>Todo mês o fechamento segue a mesma sequência. Cada etapa usa o resultado da anterior, então vale fazer nessa ordem:</p>
+<ol>
+<li><strong>Processo do cliente</strong>: abra o checklist do mês e veja as particularidades daquele cliente.</li>
+<li><strong>Conferência de vendas</strong>: suba as vendas do sistema do cliente e da maquininha, confira e lance o que bateu no contas a receber.</li>
+<li><strong>Lançamentos de caixa</strong>: lance as despesas e receitas do mês (fixas, boletos, notas) e dê baixa no que já foi pago ou recebido.</li>
+<li><strong>Cartões de crédito</strong>: confira a fatura de cada cartão e lance as compras.</li>
+<li><strong>Conciliação bancária</strong>: suba o extrato de cada banco e concilie linha por linha com o que está lançado.</li>
+<li><strong>Pendências</strong>: resolva o que ficou em aberto (vendas que não bateram, extrato sem conciliar, vencidos, sem categoria).</li>
+<li><strong>Relatórios</strong>: confira os números, gere o PDF e libere para o cliente, escolhendo o que ele vai ver.</li>
+</ol>
+<h2 id="s2">Primeiros passos</h2>
+<p><strong>Entrar:</strong> acesse o endereço do Lume Conecta e entre com o seu e-mail e senha. No celular é o mesmo endereço; dá para instalar como aplicativo pelo menu do navegador ("Adicionar à tela inicial").</p>
+<p><strong>Escolher o cliente:</strong> no canto de cima, à direita, fica o seletor de cliente e unidade. Tudo o que você vê e faz vale para o cliente escolhido ali. Confira sempre antes de lançar.</p>
+<p><strong>O menu lateral</strong> está dividido em três grupos:</p>
+<ul>
+<li><strong>Carteira</strong>: Visão geral de todos os clientes e Pendências.</li>
+<li><strong>Financeiro do cliente</strong>: Cadastro, Processo, Conferência de vendas, Lançamentos de caixa, Cartões, Conciliação, Fixas e regras e Relatórios.</li>
+<li><strong>Configuração</strong>: Contas, Categorias e Importar e exportar.</li>
+</ul>
+<p>No rodapé do menu aparecem o seu nome, a bolinha verde de <strong>Conectado</strong> e a <strong>versão</strong> do sistema. Se a bolinha não estiver verde, não lance nada e avise: o que for feito sem conexão pode não salvar.</p>
+<p><strong>Salvar:</strong> o sistema salva sozinho a cada alteração. Não existe botão de salvar geral.</p>
+<h2 id="s3">1. Conferência de vendas</h2>
+<p>Aqui o sistema cruza as vendas do sistema do cliente (Avec, Feegow, Support Clinic etc.) com a maquininha e com o extrato, e lança no contas a receber só o que bateu.</p>
+<ol>
+<li>Escolha o mês nas setas do canto de cima.</li>
+<li>Arraste no quadro <strong>Vendas do sistema</strong> o relatório de recebimentos do cliente (.xlsx).</li>
+<li>Arraste no quadro <strong>Maquininha</strong> os arquivos de vendas realizadas e vendas recebidas (.csv). Pode subir vários de uma vez.</li>
+<li>Para conferir os Pix, o extrato do banco precisa estar importado na Conciliação bancária.</li>
+<li>Confira os quadros do topo: total vendido, <strong>Para lançar</strong>, <strong>Já lançadas</strong> e <strong>Pendências</strong>.</li>
+<li>Marque as vendas que estão <strong>Para lançar</strong> (ou "Selecionar todas para lançar") e clique em <strong>Lançar selecionadas no contas a receber</strong>. Elas entram como receitas pendentes, na data prevista de recebimento.</li>
+</ol>
+<figure><img src="manual/03_vendas.jpg" alt="Conferência de vendas: arquivos importados, resumo e lista com a situação de cada venda" loading="lazy"><figcaption>Conferência de vendas: arquivos importados, resumo e lista com a situação de cada venda</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Situação</th>
+<th>O que significa</th>
+<th>O que fazer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Avec e maquininha</td>
+<td>A venda está nos dois e bate</td>
+<td>Lançar</td>
+</tr>
+<tr>
+<td>Só no Avec</td>
+<td>Venda no cartão que não aparece na maquininha</td>
+<td>Não lança. Ver com o cliente se foi registrada errada</td>
+</tr>
+<tr>
+<td>Só na maquininha</td>
+<td>Passou na maquininha mas não está no sistema do cliente</td>
+<td>Lança, e o cliente corrige o sistema dele</td>
+</tr>
+<tr>
+<td>Pix só no Avec</td>
+<td>Pix registrado que não achamos no extrato</td>
+<td>Conferir o extrato; resolver em Pendências</td>
+</tr>
+<tr>
+<td>Aguardando a maquininha processar</td>
+<td>Venda recente sem data de pagamento ainda</td>
+<td>Esperar e subir a maquininha de novo depois</td>
+</tr>
+</tbody>
+</table>
+<p>Uma venda já lançada nunca é lançada de novo, mesmo que você suba o mesmo arquivo outra vez.</p>
+<h2 id="s4">2. Lançamentos de caixa</h2>
+<p>É a tela principal, igual ao extrato do Meu Dinheiro: cada linha é um lançamento, com o saldo do dia embaixo.</p>
+<figure><img src="manual/05_caixa.jpg" alt="Lançamentos de caixa: período e saldos à esquerda, lista do mês à direita" loading="lazy"><figcaption>Lançamentos de caixa: período e saldos à esquerda, lista do mês à direita</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Ícone</th>
+<th>Status</th>
+<th>Quando usar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vermelho</td>
+<td>Pendente</td>
+<td>Ainda não foi pago ou recebido. Se a data já passou, aparece "Vencido há X dias"</td>
+</tr>
+<tr>
+<td>Amarelo</td>
+<td>Agendado</td>
+<td>Futuro, ainda não venceu</td>
+</tr>
+<tr>
+<td>Verde</td>
+<td>Confirmado</td>
+<td>Já foi pago ou recebido (deu baixa)</td>
+</tr>
+<tr>
+<td>Azul</td>
+<td>Conciliado</td>
+<td>Confirmado e ligado a uma linha do extrato</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Lado esquerdo:</strong> período (Este mês, Mês anterior, Próximo mês), os saldos de cada conta e o quadro de Resultados.</p>
+<ul>
+<li><strong>Realizado (hoje no banco)</strong> é só o que já foi pago ou recebido. Tem que bater com o saldo do banco.</li>
+<li><strong>Previsto</strong> é quanto a conta vai ter no fim do período se tudo o que está em aberto acontecer.</li>
+<li>Marque ou desmarque contas para filtrar a lista. <strong>Marcar todas</strong> e <strong>Desmarcar todas</strong> fazem isso de uma vez. Em clientes com PF e PJ, use <strong>Consolidado / Só PF / Só PJ</strong>.</li>
+</ul>
+<p><strong>Novo lançamento:</strong> botão <strong>+ Novo lançamento</strong>.</p>
+<ol>
+<li>Escolha despesa, receita ou transferência.</li>
+<li>Preencha valor, data, descrição, <strong>conta</strong> e <strong>categoria</strong> (as duas são obrigatórias). Se a categoria não existir, clique em <strong>+ Criar nova categoria</strong>.</li>
+<li><strong>Contato</strong> é o paciente, cliente ou fornecedor. O campo sugere os nomes já usados.</li>
+<li><strong>Repetição</strong>: Única, Fixa (todo mês) ou Parcelada.</li>
+<li>Deixe <strong>Pagamento já confirmado</strong> marcado se já foi pago; desmarque se é uma conta a pagar ou receber.</li>
+</ol>
+<figure><img src="manual/06_novo_lancamento.jpg" alt="Janela de novo lançamento" loading="lazy"><figcaption>Janela de novo lançamento</figcaption></figure>
+<p><strong>Os três pontinhos (⋮) de cada linha:</strong></p>
+<ul>
+<li><strong>Editar</strong> e <strong>Excluir</strong>. Se o lançamento faz parte de uma série (fixo ou parcelado), o sistema pergunta: só este, este e os próximos, ou todos.</li>
+<li><strong>Clonar</strong>: cria uma cópia para você só ajustar.</li>
+<li><strong>Estornar</strong>: volta um lançamento pago para em aberto.</li>
+<li><strong>Detalhar</strong>: aparece em baixas agrupadas e mostra os itens.</li>
+</ul>
+<figure><img src="manual/07_menu_linha.jpg" alt="Menu dos três pontinhos de um lançamento" loading="lazy"><figcaption>Menu dos três pontinhos de um lançamento</figcaption></figure>
+<p><strong>Buscar:</strong> o campo de busca acha por descrição, contato ou valor (ex.: 1.200). Os filtros de categoria e tags têm a opção <strong>inverso</strong> (tudo menos o marcado).</p>
+<h2 id="s5">3. Contas a pagar e a receber: dar baixa</h2>
+<p>As contas a pagar e a receber são os lançamentos <strong>Pendentes</strong> e <strong>Agendados</strong> do caixa. Dar baixa é passar para <strong>Confirmado</strong>, com a data em que o dinheiro saiu ou entrou.</p>
+<p><strong>Ver o que está em aberto:</strong> no caixa, deixe ligado só o filtro <strong>Pendentes</strong> (e Agendados, se quiser os futuros). Os vencidos aparecem no topo, em "Em aberto de dias anteriores", com quantos dias de atraso.</p>
+<p><strong>Dar baixa em um ou vários:</strong></p>
+<ol>
+<li>Marque a caixinha à esquerda de cada lançamento. No topo aparece uma barra com quantos estão marcados e o total.</li>
+<li>Clique em <strong>Confirmar</strong> na barra.</li>
+<li>Escolha a data: <strong>a data de cada lançamento</strong> ou <strong>a mesma data para todos</strong> (a do pagamento real).</li>
+<li>Clique em <strong>Confirmar</strong>.</li>
+</ol>
+<figure><img src="manual/08_selecao.jpg" alt="Dois lançamentos marcados e a barra de ações no topo" loading="lazy"><figcaption>Dois lançamentos marcados e a barra de ações no topo</figcaption></figure>
+<figure><img src="manual/09_baixa.jpg" alt="Janela de baixa com a data e a opção de baixa agrupada" loading="lazy"><figcaption>Janela de baixa com a data e a opção de baixa agrupada</figcaption></figure>
+<p><strong>Baixa agrupada:</strong> use quando vários lançamentos saíram do banco num pagamento só (ex.: um Pix que pagou três boletos). Marque <strong>Baixa agrupada</strong> na janela de confirmação. Eles viram uma linha só, com o total, e conciliam com uma linha do extrato. Para desfazer: ⋮ › <strong>Desagrupar</strong>.</p>
+<p>A mesma barra tem <strong>Conciliar</strong>, <strong>Exportar</strong> e <strong>Excluir</strong> para os marcados.</p>
+<p><strong>Vencido que não foi pago:</strong> se a conta não foi paga, edite e mude a data para o novo vencimento. Se foi paga e só faltou a baixa, confirme com a data certa. Não deixe vencidos acumulando: eles entram no saldo previsto de hoje e confundem o cliente.</p>
+<h2 id="s6">4. Cartões de crédito</h2>
+<p>Cada cartão é uma conta própria. As compras entram na fatura do mês em que vencem, e o pagamento da fatura sai do banco como uma transferência para o cartão.</p>
+<ol>
+<li>Escolha o cartão e o mês da fatura (pelo vencimento).</li>
+<li>O quadro da esquerda mostra fechamento, vencimento, saldo anterior, total pago e <strong>Valor a pagar</strong>.</li>
+<li>Lance as compras em <strong>+ Nova compra</strong>. Para compras parceladas, escolha Parcelada: cada parcela cai na fatura certa.</li>
+<li>Para conferir com a fatura do banco, use <strong>Importar fatura</strong>: ela abre a Conciliação daquele cartão, onde você sobe o arquivo da fatura e concilia item por item.</li>
+<li>Quando o total bater com a fatura do banco, clique em <strong>Fechar fatura</strong>. Confira o valor e a data do pagamento e escolha o banco que pagou. Isso cria o pagamento da fatura.</li>
+</ol>
+<figure><img src="manual/10_cartoes.jpg" alt="Fatura do cartão com o resumo à esquerda e as compras à direita" loading="lazy"><figcaption>Fatura do cartão com o resumo à esquerda e as compras à direita</figcaption></figure>
+<p>Se o "Valor a pagar" não bater com a fatura real, falta lançar alguma compra, estorno ou encargo (juros e anuidade também são lançamentos no cartão).</p>
+<h2 id="s7">5. Conciliação bancária</h2>
+<p>Conciliar é ligar cada linha do extrato do banco a um lançamento do sistema. No fim, o saldo <strong>Realizado</strong> do caixa tem que ser igual ao saldo do banco.</p>
+<figure><img src="manual/13_conciliacao.jpg" alt="Extrato importado: linhas já existentes entram como conciliadas" loading="lazy"><figcaption>Extrato importado: linhas já existentes entram como conciliadas</figcaption></figure>
+<ol>
+<li>Escolha a conta no seletor do canto de cima.</li>
+<li>Arraste o extrato no quadro <strong>Importar extrato</strong> (OFX, PDF ou planilha; pode ser mais de um arquivo). Linhas repetidas são ignoradas, então subir o mesmo extrato duas vezes não duplica nada.</li>
+<li>Linhas que <strong>já têm lançamento conciliado</strong> no sistema (mesmo valor, até 3 dias de diferença) entram direto como conciliadas, com a etiqueta <strong>Existente</strong>. Elas não aparecem para classificar de novo.</li>
+<li>Clique em <strong>Conciliar automaticamente</strong>. O sistema liga sozinho o que tem valor e data compatíveis e mostra sugestões; confira e clique em <strong>Aplicar sugestões</strong>.</li>
+<li>Use o filtro <strong>Pendentes</strong> para ver só o que sobrou. Clique em cada linha e, no painel da direita, escolha:<ul>
+<li><strong>Escolher lançamentos para conciliar</strong>: quando o lançamento já existe (ex.: uma conta a pagar). Marque um ou mais lançamentos que somam o valor da linha. Use isso também quando um pagamento do banco cobre várias contas.</li>
+<li><strong>Classificar para importação</strong>: quando não existe lançamento (tarifa, Pix recebido sem registro). Ajuste a descrição, escolha a categoria e clique em <strong>Importar como receita/despesa</strong>. Se for transferência entre contas do cliente, escolha a outra conta e <strong>Importar como transferência</strong>.</li>
+</ul>
+</li>
+<li>Repita até <strong>Sem par</strong> ficar em zero. Depois confira o saldo do banco com o Realizado do caixa.</li>
+</ol>
+<figure><img src="manual/14_conciliacao_item.jpg" alt="Linha sem par: classificar para importação ou escolher lançamentos para conciliar" loading="lazy"><figcaption>Linha sem par: classificar para importação ou escolher lançamentos para conciliar</figcaption></figure>
+<p>O sistema aprende: quando você classifica uma descrição, ele sugere a mesma categoria nas próximas vezes (Fixas e regras › Regras de classificação). Para desfazer uma conciliação errada, clique na linha e em <strong>Desfazer conciliação</strong>.</p>
+<h2 id="s8">6. Pendências</h2>
+<p>A tela Pendências junta tudo o que ainda precisa de atenção no cliente escolhido. O número vermelho no menu é o total. São cinco abas:</p>
+<table>
+<thead>
+<tr>
+<th>Aba</th>
+<th>O que entra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vendas</td>
+<td>Vendas que não bateram entre o sistema do cliente, a maquininha e o extrato</td>
+</tr>
+<tr>
+<td>Extrato sem conciliar</td>
+<td>Linhas do extrato ainda sem lançamento ligado</td>
+</tr>
+<tr>
+<td>Vencidos e atrasados</td>
+<td>Contas a pagar e a receber que passaram da data sem baixa</td>
+</tr>
+<tr>
+<td>Sem categoria</td>
+<td>Lançamentos sem categoria</td>
+</tr>
+<tr>
+<td>Faturas e fixas</td>
+<td>Faturas de cartão e contas fixas do mês que ainda faltam</td>
+</tr>
+</tbody>
+</table>
+<figure><img src="manual/17_pendencias.jpg" alt="Pendências de vendas com os botões Conferir e Resolver" loading="lazy"><figcaption>Pendências de vendas com os botões Conferir e Resolver</figcaption></figure>
+<p>Em cada linha, <strong>Conferir</strong> leva até o lugar para corrigir. Nas vendas, depois de acertar com o cliente, clique em <strong>Resolver</strong> e escreva uma observação do que foi feito; ela some da lista (marque <strong>Mostrar resolvidas</strong> para ver o histórico).</p>
+<p><strong>Relatório de pendências:</strong> botão <strong>Exportar ▾</strong> › PDF desta aba, PDF com todas as pendências (separado por grupo, com totais) ou planilha Excel. Bom para mandar ao cliente o que depende dele.</p>
+<h2 id="s9">7. Relatórios e liberação para o cliente</h2>
+<p>São três relatórios, nas abas do topo:</p>
+<ul>
+<li><strong>Fluxo de caixa · evolução por categoria</strong>: mês a mês, por categoria.</li>
+<li><strong>Totais por categoria</strong>: o mês escolhido, em árvore.</li>
+<li><strong>Lançamentos de caixa</strong>: a lista do período com saldos e resultado.</li>
+</ul>
+<p>Os filtros (contas, categorias, tags, receitas/despesas, realizado ou previsto) valem para os três. <strong>Logo do cliente</strong>: clique em <strong>Trocar logo</strong> para que ela saia no cabeçalho dos relatórios. <strong>Baixar PDF</strong> e <strong>Exportar .xlsx</strong> geram os arquivos para enviar.</p>
+<p><strong>Liberar para o cliente:</strong></p>
+<ol>
+<li>Confira o mês e clique em <strong>Aprovar e liberar</strong>.</li>
+<li>Na janela <strong>O que o cliente vai ver</strong>, escolha:<ul>
+<li><strong>Realizado visível até</strong>: normalmente a data da última conciliação (há um atalho para ela). O que foi pago depois fica escondido.</li>
+<li><strong>Mostrar os previstos</strong>: se o cliente vê o que vai vencer, e até quando.</li>
+<li><strong>Vencidos em aberto</strong>: não mostrar, escolher quais ou mostrar todos. Esconda os que podem ser erro de baixa.</li>
+</ul>
+</li>
+<li>Clique em <strong>Liberar</strong>. Para mudar depois, use <strong>Ajustar o que o cliente vê</strong>; para tirar do ar, <strong>Recolher do cliente</strong>.</li>
+</ol>
+<figure><img src="manual/20_liberar.jpg" alt="Janela O que o cliente vai ver" loading="lazy"><figcaption>Janela O que o cliente vai ver</figcaption></figure>
+<p>O cliente só vê os meses liberados, e só o que foi escolhido nessa janela.</p>
+<h2 id="s10">8. Cadastros e configuração</h2>
+<p><strong>Cadastro do cliente:</strong> ficha da empresa (CNPJ, endereço, contato, sócios, senhas de acesso e observações). Digite o CNPJ e clique em <strong>Buscar dados pelo CNPJ</strong> para preencher sozinho; o CEP também preenche o endereço. Clique em <strong>Salvar cadastro</strong> no fim. As senhas só aparecem para a equipe.</p>
+<p><strong>Processo do cliente:</strong> o passo a passo de como a Lume trabalha aquele cliente, que vira um checklist mensal. Na primeira vez, clique em <strong>Começar pelo modelo básico</strong> e ajuste. Marque cada item ao concluir; fica registrado por mês. Em <strong>Particularidades</strong> anote o que é diferente daquele cliente (ex.: "Pix da recepção cai na conta PF"). Cada cliente tem o seu processo.</p>
+<figure><img src="manual/21_processo.jpg" alt="Checklist do mês no Processo do cliente" loading="lazy"><figcaption>Checklist do mês no Processo do cliente</figcaption></figure>
+<p><strong>Contas:</strong> bancos, maquininhas, investimentos, cartões e dinheiro do cliente, com saldo inicial. Para clientes com PF e PJ juntos, use <strong>Separar PF e PJ</strong> no caixa e marque cada conta.</p>
+<p><strong>Categorias:</strong> a árvore de receitas e despesas e as tags. Dá para importar as categorias do Meu Dinheiro.</p>
+<p><strong>Fixas e regras:</strong></p>
+<ul>
+<li><strong>Contas que se repetem</strong>: o sistema acha no histórico o que aparece todo mês. Marque e clique em <strong>Agendar marcadas</strong> para lançar o próximo mês de uma vez.</li>
+<li><strong>Regras de classificação</strong>: o que o sistema aprendeu na conciliação (descrição → categoria). Dá para editar ou apagar.</li>
+<li><strong>Histórico de alterações</strong>: quem fez o quê e quando.</li>
+</ul>
+<figure><img src="manual/23_fixas.jpg" alt="Contas que se repetem, prontas para agendar o próximo mês" loading="lazy"><figcaption>Contas que se repetem, prontas para agendar o próximo mês</figcaption></figure>
+<p><strong>Importar e exportar:</strong> traz o histórico de um cliente que está no Meu Dinheiro. Arraste o arquivo exportado do Meu Dinheiro (lançamentos de todas as contas) e confira a janela de confirmação (quantidade de lançamentos e contas novas) antes de importar. Lançamentos que já existem não entram de novo. Para clientes grandes, peça para a Polyana preparar um arquivo único antes.</p>
+<h2 id="s11">Dúvidas comuns</h2>
+<p><strong>O saldo Realizado não bate com o banco.</strong> Suba o extrato na Conciliação e veja as linhas em <strong>Pendentes</strong>: quase sempre é tarifa, Pix ou rendimento que não foi lançado, ou um pagamento confirmado com a data errada.</p>
+<p><strong>Lancei em dobro.</strong> Use ⋮ › Excluir no repetido. Se ele estiver conciliado, desfaça a conciliação antes.</p>
+<p><strong>Mudei uma conta fixa e o sistema perguntou "só este, este e os próximos ou todos".</strong> "Este e os próximos" é o normal quando o valor mudou a partir daquele mês (ex.: reajuste de aluguel).</p>
+<p><strong>O cliente reclamou de um vencido no relatório.</strong> Em Relatórios, <strong>Ajustar o que o cliente vê</strong> › Vencidos em aberto › escolha quais mostrar. Depois corrija a baixa no caixa.</p>
+<p><strong>A bolinha de Conectado ficou vermelha.</strong> Pare de lançar, recarregue a página (Ctrl+F5) e confira se o último lançamento ficou salvo. Se continuar, avise a Polyana.</p>
+<p><strong>Não vejo um cliente no seletor.</strong> O acesso é liberado por cliente em Usuários e acessos. Peça para a Polyana.</p>
+<p><strong>Sigilo:</strong> dados de clientes ficam só no Lume Conecta. Não mande extratos, senhas ou relatórios por grupos pessoais, e não salve arquivos de cliente no computador sem necessidade.</p>
+<div class="foot">Lume Finanças · Manual do Lume Conecta · dúvidas: fale com a Polyana</div></main></body></html>
