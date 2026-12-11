@@ -1107,7 +1107,8 @@ function prepararImport(rows,arq){
     else if(SINON[n])id=SINON[n];else if(!n)id='outros';
     if(!id){const key=n;if(!novas[key])novas[key]={id:'c'+hashStr(key),nome:it.catNome.replace(/\s+/g,' ').replace(/^./,x=>x.toUpperCase()),emoji:(EMOJI_NOVA.find(([w])=>key.includes(w))||[,'🔖'])[1]};id=novas[key].id}
     it.cat=id;});
-  const sugCard=cfg.cartoes.find(c=>norm(arq).includes(norm(c.nome).split(' ')[0]))||cardOf(store.get('impCard'))||cfg.cartoes[0];
+  const arqN=norm(arq).replace(/ /g,'');
+  const sugCard=cfg.cartoes.find(c=>arqN.includes(norm(c.nome).replace(/ /g,'')))||cfg.cartoes.find(c=>norm(arq).includes(norm(c.nome).split(' ')[0]))||cardOf(store.get('impCard'))||cfg.cartoes[0];
   let cardId=sugCard?sugCard.id:'',fatM='';
   const candidatos=()=>{const c=cardOf(cardId);if(!c)return[];const ms=itens.map(it=>addMes(faturaDe(c,it.data),it.k-1));const mx=ms.sort().slice(-1)[0];return[addMes(mx,-1),mx,addMes(mx,1)]};
   const terceiros=itens.filter(i=>i.quem===TERC&&!i.terc).length;
