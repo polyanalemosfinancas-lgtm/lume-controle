@@ -484,7 +484,7 @@ function renderResumo(){
   let ult='';
   lista.forEach(l=>{if(l.data!==ult){ult=l.data;const d=new Date(l.data+'T12:00:00');h+=`<div class="daygrp">${d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})}</div>`}h+=itemLanc(l)});
   if(!lista.length)h+='<div class="empty">Nenhum lançamento.</div>';
-  h+=`</div><button class="btn ghost" data-act="exportar">📋 Copiar mês para planilha</button>`;
+  h+=`</div><button class="btn ghost" data-act="xcard" style="margin-bottom:8px">⬇️ Baixar lançamentos do cartão (Excel) · faturas de ${mesLabel(mes)}</button><button class="btn ghost" data-act="exportar">📋 Copiar mês para planilha</button>`;
   el.innerHTML=h;
 }
 function abrirLanc(id){
@@ -583,10 +583,12 @@ function abrirPagamento(key){
   sheet(`<h3>${x.emoji} ${esc(x.nome)} · ${mesLabel(mes)}</h3>${det}
   <div class="fld"><label>${x.tipo==='card'?'Valor da fatura (confira com o app do banco)':'Valor pago'}</label>${valorField('pV',cents,true)}</div>
   <div class="fld"><label>Data do pagamento</label><input type="date" class="inp" id="pD" value="${ck.em||hoje()}"></div>
+  ${x.tipo==='card'?`<button class="btn ghost sm" id="pXl" style="margin-bottom:6px">⬇️ Baixar lançamentos desta fatura (Excel)</button>`:''}
   <div class="btns">${ck.pago?'<button class="btn ghost" id="pUn">Desmarcar</button>':'<button class="btn ghost" id="pSv">Ajustar valor</button>'}<button class="btn" id="pOk">Marcar pago</button></div>`,b=>{
     maskInput(b.querySelector('#pV'),()=>cents,v=>cents=v);
     b.querySelector('#pOk').onclick=()=>{fecharSheet();writeCheck(mes,key,{pago:true,valor:cents/100,em:b.querySelector('#pD').value||hoje()})};
     const un=b.querySelector('#pUn');if(un)un.onclick=()=>{fecharSheet();writeCheck(mes,key,{pago:false})};
+    const xl=b.querySelector('#pXl');if(xl)xl.onclick=()=>baixarCartao(mes,x.c.id);
     const sv=b.querySelector('#pSv');if(sv)sv.onclick=()=>{fecharSheet();writeCheck(mes,key,{pago:false,valor:cents/100});toast('✓ Valor de '+mesLabel(mes)+' ajustado')};
   });
 }
@@ -721,6 +723,60 @@ function montarFluxo(real){
     L.push({t:'saldo',nome:'Saldo previsto no fim do mês',cells:cols.map(m=>{if(m<hm)return null;const c=M[m]||{ent:{},sai:{}};const pend=sum(Object.values(c.ent),x=>x.p)-sum(Object.values(c.sai),x=>x.p);acc+=m===hm?pend:r2(tot(m,'ent').v-tot(m,'sai').v);return{v:r2(acc),p:true}})});
   }
   return{cols,hm,L};
+}
+async function baixarCartao(m,soCard){
+  if(backend!=='firebase'){toast('Baixe pela versão do GitHub — aqui no Claude o download é bloqueado',true);return}
+  const cards=(soCard?[cardOf(soCard)]:cfg.cartoes).filter(Boolean).map(c=>({c,fc:faturaCalc(c,m)})).filter(x=>soCard||x.fc.ls.length||x.fc.fx.length);
+  if(!cards.length){toast('Nenhum lançamento de cartão nas faturas que vencem em '+mesLabel(m),true);return}
+  toast('Gerando planilha…');
+  try{
+    if(!window.ExcelJS)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js');
+    const NAVY='FF00122D',GOLD='FFC9A84C',NUM='#,##0.00;-#,##0.00;"-"',thin={style:'thin',color:{argb:'FFD9D4C7'}};
+    const wb=new ExcelJS.Workbook();wb.creator='Família · Controle Financeiro';
+    const titulo=(ws,txt,sub,ncol)=>{ws.mergeCells(1,1,1,ncol);const t=ws.getCell(1,1);t.value=txt;t.font={bold:true,size:15,color:{argb:GOLD}};t.fill={type:'pattern',pattern:'solid',fgColor:{argb:NAVY}};t.alignment={vertical:'middle',indent:1};ws.getRow(1).height=30;
+      ws.mergeCells(2,1,2,ncol);const s=ws.getCell(2,1);s.value=sub;s.font={italic:true,size:10,color:{argb:'FF6C7470'}};s.alignment={indent:1}};
+    const cab=(row,vals)=>{vals.forEach((v,i)=>{const c=row.getCell(i+1);c.value=v;c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:NAVY}};c.alignment={horizontal:i===0?'left':'center',vertical:'middle',indent:i===0?1:0};c.border={bottom:{style:'medium',color:{argb:GOLD}}}});row.height=22};
+    const gerado=`Gerado em ${dd(hoje())}/${hoje().slice(0,4)}`;
+    // ---- aba Resumo
+    const R=wb.addWorksheet('Resumo',{views:[{showGridLines:false}]});
+    [30,16,16,16].forEach((w,i)=>R.getColumn(i+1).width=w);
+    titulo(R,'Família · Cartões — faturas que vencem em '+mesLabel(m,true),gerado,4);
+    let r=4;cab(R.getRow(r),['Cartão','Vencimento','Lançamentos','Total']);r++;
+    const ini=r;
+    cards.forEach(({c,fc})=>{const row=R.getRow(r++);row.getCell(1).value=c.nome;row.getCell(2).value=dd(dueDate(c,m))+'/'+m.slice(0,4);row.getCell(2).alignment={horizontal:'center'};row.getCell(3).value=fc.ls.length+fc.fx.length;row.getCell(3).alignment={horizontal:'center'};row.getCell(4).value=fc.total;row.getCell(4).numFmt=NUM;row.eachCell(x=>x.border={bottom:thin})});
+    const tr=R.getRow(r++);tr.getCell(1).value='Total';tr.getCell(4).value={formula:`SUM(D${ini}:D${r-2})`,result:r2(sum(cards,x=>x.fc.total))};tr.getCell(4).numFmt=NUM;tr.eachCell(x=>{x.font={bold:true};x.border={top:{style:'thin',color:{argb:NAVY}}}});
+    // por pessoa e por categoria
+    const todos=cards.flatMap(({c,fc})=>[...fc.ls.map(l=>({quem:isTerc(l)?'Terceiro: '+(l.terceiro||'?'):l.quem,cat:catOf(l.cat).nome,v:+l.valor})),...fc.fx.map(f=>({quem:f.quem||'Família',cat:catOf(f.cat).nome,v:valorBase(f,m)}))]);
+    const bloco=(tit,chave)=>{r++;const g={};todos.forEach(x=>g[x[chave]]=(g[x[chave]]||0)+x.v);const tot=sum(todos,x=>x.v)||1;
+      cab(R.getRow(r++),[tit,'','% do total','Total']);
+      Object.entries(g).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{const row=R.getRow(r++);row.getCell(1).value=k;row.getCell(3).value=v/tot;row.getCell(3).numFmt='0.0%';row.getCell(3).alignment={horizontal:'center'};row.getCell(4).value=r2(v);row.getCell(4).numFmt=NUM;row.eachCell(x=>x.border={bottom:thin})})};
+    bloco('Quem gastou','quem');bloco('Categoria','cat');
+    // ---- uma aba por cartão
+    cards.forEach(({c,fc})=>{
+      const nome=c.nome.replace(/[\\/?*\[\]:]/g,'').slice(0,31);
+      const ws=wb.addWorksheet(nome,{views:[{state:'frozen',ySplit:4,showGridLines:false}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+      [12,38,24,22,10,14].forEach((w,i)=>ws.getColumn(i+1).width=w);
+      titulo(ws,`Fatura ${c.nome} — vence ${dd(dueDate(c,m))}/${m.slice(0,4)}`,`${gerado} · fecha ${dd(closeDate(c,m))} · negativo = estorno`,6);
+      cab(ws.getRow(4),['Data','Descrição','Categoria','Quem gastou','Parcela','Valor']);
+      let i=5;const ini=i;
+      const linhas=[...fc.ls.map(l=>({d:l.data,desc:l.desc||catOf(l.cat).nome,cat:catOf(l.cat).nome,quem:isTerc(l)?'👤 '+(l.terceiro||'Terceiro')+(l.reemb?' (reembolsado)':' (a reembolsar)'):l.quem,parc:l.parcN>1?l.parc+'/'+l.parcN:'',v:+l.valor})),
+        ...fc.fx.map(f=>({d:null,desc:f.nome+' (conta fixa)',cat:catOf(f.cat).nome,quem:f.quem||'Família',parc:'',v:valorBase(f,m)}))].sort((a,b)=>String(a.d||'9').localeCompare(String(b.d||'9')));
+      linhas.forEach(x=>{const row=ws.getRow(i++);
+        if(x.d){const [y,mo,da]=x.d.split('-').map(Number);row.getCell(1).value=(Date.UTC(y,mo-1,da)-Date.UTC(1899,11,30))/864e5;row.getCell(1).numFmt='dd/mm/yyyy'}else row.getCell(1).value='mensal';
+        row.getCell(1).alignment={horizontal:'center'};row.getCell(2).value=x.desc;row.getCell(3).value=x.cat;row.getCell(4).value=x.quem;row.getCell(5).value=x.parc;row.getCell(5).alignment={horizontal:'center'};
+        row.getCell(6).value=r2(x.v);row.getCell(6).numFmt=NUM;if(x.v<0)row.getCell(6).font={bold:true,color:{argb:'FF1E7A3C'}};
+        if(i%2===0)row.eachCell({includeEmpty:true},(cl,ci)=>{if(ci<=6)cl.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF7F5F0'}}});
+        row.eachCell({includeEmpty:true},(cl,ci)=>{if(ci<=6)cl.border={bottom:thin}})});
+      const t=ws.getRow(i);t.getCell(5).value='Total';t.getCell(6).value={formula:`SUM(F${ini}:F${i-1})`,result:fc.total};t.getCell(6).numFmt=NUM;
+      [5,6].forEach(k=>{const cl=t.getCell(k);cl.font={bold:true,color:{argb:'FF0F2A55'}};cl.border={top:{style:'medium',color:{argb:NAVY}}}});
+      ws.autoFilter={from:{row:4,column:1},to:{row:Math.max(4,i-1),column:6}};
+      const ck=ckOf(m,'card_'+c.id);if(ck&&ck.valor!=null&&Math.abs(ck.valor-fc.total)>=0.01){const n=ws.getRow(i+2);n.getCell(2).value=`Valor informado da fatura: ${brl(ck.valor)} — diferença de ${brl(r2(ck.valor-fc.total))} sem lançamento no app`;n.getCell(2).font={italic:true,color:{argb:'FFB77A0C'}}}
+    });
+    const buf=await wb.xlsx.writeBuffer();
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    a.download=`cartao_${soCard?norm(cardOf(soCard).nome).replace(/ /g,'_')+'_':''}fatura_${m}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+    toast('✓ Planilha baixada');
+  }catch(e){toast('Não consegui gerar a planilha. Verifique a internet.',true)}
 }
 async function baixarFluxo(){
   if(backend!=='firebase'){toast('Baixe pela versão do GitHub — aqui no Claude o download é bloqueado',true);return}
@@ -948,6 +1004,7 @@ document.addEventListener('click',e=>{
     case'seed':aplicarSeed();break;
     case'sair':sair();break;
     case'xlsx':baixarFluxo();break;
+    case'xcard':baixarCartao(mes);break;
     case'fcell':abrirCelula(t.dataset.m,t.dataset.g,t.dataset.r);break;
     case'importar':abrirImportar();break;
     case'backup':backup();break;
