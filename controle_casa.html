@@ -283,7 +283,7 @@ function faturaCalc(card,m=mes){
   const fx=fixasDoMes(m).filter(f=>f.forma==='cartao'&&f.cartao===card.id);
   return{ls,fx,total:r2(sum(ls,l=>l.valor)+sum(fx,f=>valorBase(f,m)))};
 }
-function faturaValor(card,m=mes){const c=ckOf(m,'card_'+card.id);return c&&c.pago&&c.valor!=null?+c.valor:faturaCalc(card,m).total}
+function faturaValor(card,m=mes){const c=ckOf(m,'card_'+card.id);return c&&c.pago&&c.valor!=null&&+c.valor!==0?+c.valor:faturaCalc(card,m).total}
 const entradasDoMes=(m=mes)=>entradas.filter(e=>e.tipo==='fixa'?ativo(e,m):e.mesRef===m).sort((a,b)=>(a.dia||+String(a.data||'').slice(8,10)||0)-(b.dia||+String(b.data||'').slice(8,10)||0));
 const diaEntrada=e=>e.tipo==='fixa'?e.dia:+String(e.data||'').slice(8,10);
 const valorEntrada=(e,m=mes)=>{const k='in_'+e.id;return isPago(m,k)&&ckOf(m,k).valor!=null?+ckOf(m,k).valor:+e.valor||0};
@@ -1112,9 +1112,12 @@ function prepararImport(rows,arq){
   let cardId=sugCard?sugCard.id:'',fatM='';
   const candidatos=()=>{const c=cardOf(cardId);if(!c)return[];const ms=itens.map(it=>addMes(faturaDe(c,it.data),it.k-1));const mx=ms.sort().slice(-1)[0];return[addMes(mx,-1),mx,addMes(mx,1)]};
   const terceiros=itens.filter(i=>i.quem===TERC&&!i.terc).length;
+  const hashesCard=cid=>{const v={};return itens.map(it=>{const base=[cid,it.data,norm(it.desc),Math.round(it.valor*100),it.N].join('|');v[base]=(v[base]||0)+1;return hashStr(base+'#'+v[base])})};
+  const emOutro=()=>{const out=[];cfg.cartoes.filter(c=>c.id!==cardId).forEach(c=>{const hs=hashesCard(c.id);lancsAll.forEach(l=>{if(hs.some(hk=>String(l.id).startsWith('imp_'+hk+'_')))out.push({l,c})})});return out};
   const optF=()=>{const c=cardOf(cardId);const cs=candidatos();if(!cs.includes(fatM))fatM=cs[1];return cs.map(m=>`<option value="${m}"${m===fatM?' selected':''}>Vence ${dd(dueDate(c,m))}/${m.slice(0,4)}</option>`).join('')};
   const resumo=()=>{const fut=sum(itens,it=>it.N-it.k);const atual=fatM?faturaCalc(cardOf(cardId),fatM).ls.filter(l=>!String(l.id).startsWith('imp_')).length:0;
-    return `<div class="fl"><span>Itens nesta fatura</span><b>${itens.length} · ${brl(sum(itens,i=>i.valor))}</b></div><div class="fl"><span>Parcelas futuras que serão criadas</span><b>${fut}</b></div>${atual?`<p class="hint">⚠️ Esta fatura já tem ${atual} lançamento(s) feitos à mão no app. Se forem as mesmas compras, apague-os depois para não somar duas vezes.</p>`:''}`};
+    const eo=emOutro();const nomesO=[...new Set(eo.map(x=>x.c.nome))].join(', ');
+    return `${eo.length?`<div class="box" style="margin:0 0 10px;background:var(--warn2)">⚠️ Estas compras já foram importadas no cartão <b>${esc(nomesO)}</b> (${eo.length} lançamento(s), contando parcelas futuras). Ao importar aqui, elas serão <b>movidas</b> para este cartão.</div>`:''}<div class="fl"><span>Itens nesta fatura</span><b>${itens.length} · ${brl(sum(itens,i=>i.valor))}</b></div><div class="fl"><span>Parcelas futuras que serão criadas</span><b>${fut}</b></div>${atual?`<p class="hint">⚠️ Esta fatura já tem ${atual} lançamento(s) feitos à mão no app. Se forem as mesmas compras, apague-os depois para não somar duas vezes.</p>`:''}`};
   const optK=cfg.cartoes.map(c=>`<option value="${esc(c.id)}"${c.id===cardId?' selected':''}>${esc(c.nome)}</option>`).join('');
   sheet(`<h3>Importar ${itens.length} lançamentos</h3>
    <div class="fld"><label>Cartão desta planilha</label><select class="inp" id="imK">${optK}</select></div>
@@ -1132,6 +1135,7 @@ function prepararImport(rows,arq){
     b.querySelector('#imOk').onclick=async()=>{
       const c=cardOf(cardId);if(!c||!fatM)return;fecharSheet();toast('Importando…');store.set('impCard',cardId);
       try{
+        const mover=emOutro();for(const x of mover)await db.doc('lanc/'+x.l.id).delete();
         if(Object.keys(novas).length){cfg.cats=[...cfg.cats.filter(x=>x.id!=='outros'),...Object.values(novas),...cfg.cats.filter(x=>x.id==='outros')];saveCfg()}
         const vistos={};let n=0;
         for(const it of itens){
@@ -1141,7 +1145,7 @@ function prepararImport(rows,arq){
             await db.doc('lanc/imp_'+hk+'_'+i).set({valor:it.valor,quem:it.quem,terceiro:it.quem===TERC?(it.terc||'A definir'):null,reemb:false,cat:it.cat,forma:'cartao',cartao:c.id,data:it.data,desc:it.desc,mesRef:addMes(ref1,i-it.k),parc:i,parcN:it.N,grupo:it.N>1?'g'+hk:null,total:r2(it.valor*it.N),criadoEm:Date.now(),importado:true});n++;
           }
         }
-        toast(`✓ ${n} lançamentos importados`);
+        toast(`✓ ${n} lançamentos importados`+(mover.length?` · ${mover.length} movidos de outro cartão`:''));
       }catch(e){toast(errMsg(e),true)}
     };
   });
