@@ -235,6 +235,7 @@ const DEF_CARTOES=[
 ];
 const DEF_CFG={pessoas:['Polyana','Rodrigo','Heitor','Família'],cats:DEF_CATS,cartoes:DEF_CARTOES,metas:{},metaCartao:0,saldoConta:null,saldoData:''};
 const TERC='Terceiro';
+const VERSAO='11/12 · 19h';
 const FORMAS={cartao:'💳 Cartão',pix:'⚡ Pix/Débito',dinheiro:'💵 Dinheiro'};
 const FORMAS_FX={boleto:'📄 Boleto / Pix',debito:'🏦 Débito automático',cartao:'💳 Cai no cartão'};
 const CORES=['#1f6f5c','#3b6fb6','#b77a0c','#8a4fb3','#c2412d','#2b8549'];
@@ -934,6 +935,7 @@ function renderAjustes(){
   </div>
   <div class="card"><h3>Como usar a dois</h3><p class="hint" style="margin-top:0">Os dados ficam salvos online e aparecem igual nos dois celulares. ${backend==='firebase'?'Mande o link para o Rodrigo e adicionem à tela inicial do celular (Compartilhar → Adicionar à Tela de Início).':'Para o Rodrigo lançar também, compartilhe este app com ele como <b>Editor</b> (botão Compartilhar do Claude).'}</p></div>
   ${backend==='firebase'?`<div class="card"><h3>Conta</h3><div class="row"><div class="grow hint" style="margin-top:0">Conectado como <b>${esc(usuario)}</b></div><button class="chip" data-act="sair">Sair</button></div></div>`:''}
+  <p class="hint" style="text-align:center;margin:0 0 10px">Versão do app: <b>${VERSAO}</b></p>
   <div class="card"><h3>Importar fatura</h3><p class="hint" style="margin-top:0">Planilha (.xlsx ou .csv) com as colunas <b>Data, Descrição/Histórico, Valor, Categoria, Quem gastou, Parcela</b> (ex.: 2/7) e, se quiser, <b>Terceiro</b>. Parcelas futuras são criadas automaticamente.</p><button class="btn sm" data-act="importar">📥 Importar planilha da fatura</button></div>
   <div class="card"><h3>Backup</h3><div class="btns" style="margin-top:0"><button class="btn ghost sm" data-act="backup">📋 Copiar backup</button><button class="btn ghost sm" data-act="restore">⬆️ Restaurar</button></div><p class="hint">Use para guardar uma cópia ou levar os dados de uma versão do app para outra.</p></div>`;
   el.querySelectorAll('[data-cfg]').forEach(i=>i.onchange=()=>{cfg[i.dataset.cfg]=parseBR(i.value);saveCfg();renderResumo()});
