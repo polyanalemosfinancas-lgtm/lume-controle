@@ -283,7 +283,7 @@ function faturaCalc(card,m=mes){
   const fx=fixasDoMes(m).filter(f=>f.forma==='cartao'&&f.cartao===card.id);
   return{ls,fx,total:r2(sum(ls,l=>l.valor)+sum(fx,f=>valorBase(f,m)))};
 }
-function faturaValor(card,m=mes){const c=ckOf(m,'card_'+card.id);return c&&c.valor!=null?+c.valor:faturaCalc(card,m).total}
+function faturaValor(card,m=mes){const c=ckOf(m,'card_'+card.id);return c&&c.pago&&c.valor!=null?+c.valor:faturaCalc(card,m).total}
 const entradasDoMes=(m=mes)=>entradas.filter(e=>e.tipo==='fixa'?ativo(e,m):e.mesRef===m).sort((a,b)=>(a.dia||+String(a.data||'').slice(8,10)||0)-(b.dia||+String(b.data||'').slice(8,10)||0));
 const diaEntrada=e=>e.tipo==='fixa'?e.dia:+String(e.data||'').slice(8,10);
 const valorEntrada=(e,m=mes)=>{const k='in_'+e.id;return isPago(m,k)&&ckOf(m,k).valor!=null?+ckOf(m,k).valor:+e.valor||0};
@@ -443,7 +443,7 @@ function renderResumo(){
   const totF=sum(fats,x=>x.v),mc=+cfg.metaCartao||0,pc=mc?totF/mc:0;
   h+=`<div class="card"><p class="lbl">💳 Faturas que vencem em ${mesLabel(mes)}</p><div class="big">${brl(totF)}</div>`;
   if(mc)h+=`<div class="bar ${pc>1?'bad':pc>.8?'warn':''}"><div style="width:${Math.min(100,pc*100)}%"></div></div><div class="sub ${pc>1?'bad':pc>.8?'warn':''}" style="font-size:13px;margin-top:6px">${pc>1?`Passou ${brl(totF-mc)} da meta de ${brl(mc)}`:`Meta ${brl(mc)} · restam ${brl(mc-totF)}`}</div>`;
-  h+=fats.map(x=>{const s=faturaCalc(x.c,mes).total,man=Math.abs(s-x.v)>=0.01;return `<div class="fl" ${man?`data-act="pay" data-k="card_${esc(x.c.id)}" style="cursor:pointer"`:''}><span>${esc(x.c.nome)} · vence ${dd(dueDate(x.c,mes))} ${x.p?'<span class="tag ok">pago</span>':''}${man?'<span class="tag warn">valor à mão</span>':''}</span><b>${brl(x.v)}</b></div>${man?`<div class="fl sub2"><span>lançamentos somam ${brl(s)} · toque para ajustar</span></div>`:''}`}).join('');
+  h+=fats.map(x=>{const s=faturaCalc(x.c,mes).total,dif=x.p&&Math.abs(s-x.v)>=0.01;return `<div class="fl"><span>${esc(x.c.nome)} · vence ${dd(dueDate(x.c,mes))} ${x.p?'<span class="tag ok">pago</span>':''}</span><b>${brl(x.v)}</b></div>${dif?`<div class="fl sub2"><span>${s?`lançado no app: ${brl(s)} · diferença ${brl(r2(x.v-s))}`:'sem lançamentos detalhados no app'}</span></div>`:''}`}).join('');
   const tercFat=sum(lancsMes(mes).filter(isTerc),l=>l.valor);
   if(tercFat)h+=`<div class="hint">Inclui ${brl(tercFat)} de terceiros (reembolso).</div>`;
   if(!mc)h+=`<div class="hint">Defina uma meta para o total das faturas em <b>Ajustes</b>.</div>`;
@@ -581,12 +581,12 @@ function abrirPagamento(key){
     det=`<div class="card" style="background:var(--bg);border:0"><p class="lbl">Composição pelo app · vence ${dd(dueDate(x.c,mes))}</p>${Object.entries(grupos).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="fl"><span>${esc(n)}</span><b>${brl(v)}</b></div>`).join('')}${fc.fx.map(f=>`<div class="fl"><span>${esc(f.nome)} (fixa)</span><b>${brl(valorBase(f,mes))}</b></div>`).join('')}<div class="fl tot"><span>Total lançado</span><span>${brl(fc.total)}</span></div></div>`;
   }
   let aviso='',somaApp=0;
-  if(x.tipo==='card'){somaApp=faturaCalc(x.c,mes).total;if(ck.valor!=null&&Math.abs(ck.valor-somaApp)>=0.01)aviso=`<div class="box" style="margin:0 0 12px;background:var(--warn2)">Valor salvo à mão: <b>${brl(ck.valor)}</b> · soma dos lançamentos: <b>${brl(somaApp)}</b>.<button class="btn sm" id="pSoma" style="margin-top:8px">Usar a soma dos lançamentos (${brl(somaApp)})</button></div>`}
+  if(x.tipo==='card'){somaApp=faturaCalc(x.c,mes).total;if(ck.pago&&ck.valor!=null&&Math.abs(ck.valor-somaApp)>=0.01)aviso=`<div class="box" style="margin:0 0 12px;background:var(--warn2)">Pago: <b>${brl(ck.valor)}</b> · lançado no app: <b>${brl(somaApp)}</b> · diferença <b>${brl(r2(ck.valor-somaApp))}</b> (falta lançar ou corrigir algo).</div>`}
   sheet(`<h3>${x.emoji} ${esc(x.nome)} · ${mesLabel(mes)}</h3>${aviso}${det}
-  <div class="fld"><label>${x.tipo==='card'?'Valor da fatura (confira com o app do banco)':'Valor pago'}</label>${valorField('pV',cents,true)}</div>
+  <div class="fld"><label>${x.tipo==='card'?(ck.pago?'Valor pago':'Valor a pagar (soma dos lançamentos — se o banco cobrar outro valor, coloque o do banco ao pagar)'):'Valor pago'}</label>${valorField('pV',cents,true)}</div>
   <div class="fld"><label>Data do pagamento</label><input type="date" class="inp" id="pD" value="${ck.em||hoje()}"></div>
   ${x.tipo==='card'?`<button class="btn ghost sm" id="pXl" style="margin-bottom:6px">⬇️ Baixar lançamentos desta fatura (Excel)</button>`:''}
-  <div class="btns">${ck.pago?'<button class="btn ghost" id="pUn">Desmarcar</button>':'<button class="btn ghost" id="pSv">Ajustar valor</button>'}<button class="btn" id="pOk">Marcar pago</button></div>`,b=>{
+  <div class="btns">${ck.pago?'<button class="btn ghost" id="pUn">Desmarcar</button>':x.tipo==='card'?'':'<button class="btn ghost" id="pSv">Ajustar valor</button>'}<button class="btn" id="pOk">${ck.pago?'Salvar pagamento':'Marcar pago'}</button></div>`,b=>{
     maskInput(b.querySelector('#pV'),()=>cents,v=>cents=v);
     b.querySelector('#pOk').onclick=()=>{fecharSheet();writeCheck(mes,key,{pago:true,valor:cents/100,em:b.querySelector('#pD').value||hoje()})};
     const un=b.querySelector('#pUn');if(un)un.onclick=()=>{fecharSheet();writeCheck(mes,key,{pago:false})};
@@ -773,7 +773,7 @@ async function baixarCartao(m,soCard){
       const t=ws.getRow(i);t.getCell(5).value='Total';t.getCell(6).value={formula:`SUM(F${ini}:F${i-1})`,result:fc.total};t.getCell(6).numFmt=NUM;
       [5,6].forEach(k=>{const cl=t.getCell(k);cl.font={bold:true,color:{argb:'FF0F2A55'}};cl.border={top:{style:'medium',color:{argb:NAVY}}}});
       ws.autoFilter={from:{row:4,column:1},to:{row:Math.max(4,i-1),column:6}};
-      const ck=ckOf(m,'card_'+c.id);if(ck&&ck.valor!=null&&Math.abs(ck.valor-fc.total)>=0.01){const n=ws.getRow(i+2);n.getCell(2).value=`Valor informado da fatura: ${brl(ck.valor)} — diferença de ${brl(r2(ck.valor-fc.total))} sem lançamento no app`;n.getCell(2).font={italic:true,color:{argb:'FFB77A0C'}}}
+      const ck=ckOf(m,'card_'+c.id);if(ck&&ck.pago&&ck.valor!=null&&Math.abs(ck.valor-fc.total)>=0.01){const n=ws.getRow(i+2);n.getCell(2).value=`Valor pago da fatura: ${brl(ck.valor)} — diferença de ${brl(r2(ck.valor-fc.total))} sem lançamento no app`;n.getCell(2).font={italic:true,color:{argb:'FFB77A0C'}}}
     });
     const buf=await wb.xlsx.writeBuffer();
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
