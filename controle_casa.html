@@ -235,7 +235,7 @@ const DEF_CARTOES=[
 ];
 const DEF_CFG={pessoas:['Polyana','Rodrigo','Heitor','Família'],cats:DEF_CATS,cartoes:DEF_CARTOES,metas:{},metaCartao:0,saldoConta:null,saldoData:''};
 const TERC='Terceiro';
-const VERSAO='11/12 · 19h';
+const VERSAO='12/12 · 09h';
 const FORMAS={cartao:'💳 Cartão',pix:'⚡ Pix/Débito',dinheiro:'💵 Dinheiro'};
 const FORMAS_FX={boleto:'📄 Boleto / Pix',debito:'🏦 Débito automático',cartao:'💳 Cai no cartão'};
 const CORES=['#1f6f5c','#3b6fb6','#b77a0c','#8a4fb3','#c2412d','#2b8549'];
@@ -519,7 +519,8 @@ function abrirLanc(id){
     };
     b.querySelector('#eDel').onclick=()=>{
       if(parc&&l.grupo){
-        sheet(`<h3>Excluir parcelamento?</h3><p class="hint">Compra de ${brl(l.total||l.valor*l.parcN)} em ${l.parcN}x.</p><div class="btns" style="flex-direction:column"><button class="btn danger" id="dAll">Excluir todas as ${l.parcN} parcelas</button><button class="btn ghost" id="dOne">Só esta parcela (${l.parc}/${l.parcN})</button><button class="btn ghost" data-act="fechar">Cancelar</button></div>`,b2=>{
+        sheet(`<h3>Excluir parcelamento?</h3><p class="hint">Compra de ${brl(l.total||l.valor*l.parcN)} em ${l.parcN}x.</p><div class="btns" style="flex-direction:column"><button class="btn danger" id="dAll">Excluir todas as ${l.parcN} parcelas</button>${l.parc<l.parcN?`<button class="btn danger" id="dNext" style="background:var(--warn2);color:var(--warn)">Esta e as próximas (${l.parc} a ${l.parcN})</button>`:''}<button class="btn ghost" id="dOne">Só esta parcela (${l.parc}/${l.parcN})</button><button class="btn ghost" data-act="fechar">Cancelar</button></div>`,b2=>{
+          const dn=b2.querySelector('#dNext');if(dn)dn.onclick=async()=>{fecharSheet();try{const s=await db.collection('lanc').where('grupo','==',l.grupo).get();delLanc(s.docs.filter(d=>(+d.data().parc||0)>=l.parc).map(d=>d.id))}catch(e){toast(errMsg(e),true)}};
           b2.querySelector('#dOne').onclick=()=>{fecharSheet();delLanc([l.id])};
           b2.querySelector('#dAll').onclick=async()=>{fecharSheet();try{const s=await db.collection('lanc').where('grupo','==',l.grupo).get();delLanc(s.docs.map(d=>d.id))}catch(e){toast(errMsg(e),true)}};
         });
@@ -668,7 +669,7 @@ function caixa(){
       if(!c||!c.pago)continue;
       const m=String(c.em||cm).slice(0,7);
       if(k.startsWith('in_')){const e=entradas.find(x=>x.id===k.slice(3));add(m,'ent',e?e.nome:'Outras entradas',c.valor!=null?c.valor:(e?e.valor:0),0,{k:'entrada',id:e&&e.id,cm,em:c.em})}
-      else if(k.startsWith('card_')){const card=cardOf(k.slice(5));const v=c.valor!=null?+c.valor:(card?faturaCalc(card,cm).total:0);splitFatura(card,cm,v,(row,val,it)=>add(m,'sai',row,val,0,{...it,em:c.em}))}
+      else if(k.startsWith('card_')){const card=cardOf(k.slice(5));const v=c.valor!=null&&+c.valor!==0?+c.valor:(card?faturaCalc(card,cm).total:0);splitFatura(card,cm,v,(row,val,it)=>add(m,'sai',row,val,0,{...it,em:c.em}))}
       else{const f=fixas.find(x=>x.id===k);add(m,'sai',f?f.cat:'outros',c.valor!=null?c.valor:(f?valorBase(f,cm):0),0,{k:'fixa',id:f&&f.id,cm,em:c.em})}
     }
   }
