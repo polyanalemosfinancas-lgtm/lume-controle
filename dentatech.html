@@ -105,7 +105,8 @@ body{font-family:'DM Sans',sans-serif;background:var(--navy3);color:var(--white)
   </div>
 </header>
 <nav class="nav-tabs">
-  <button class="tab-btn active" onclick="showTab('geral',this)">Visão Geral</button>
+  <button class="tab-btn active" onclick="showTab('fat',this)">Faturamento</button>
+  <button class="tab-btn" onclick="showTab('geral',this)">Visão Geral</button>
   <button class="tab-btn" onclick="showTab('dentatech',this)">Dentatech</button>
   <button class="tab-btn" onclick="showTab('cisos',this)">Cisos</button>
   <button class="tab-btn" onclick="showTab('renan',this)">Renan</button>
@@ -114,8 +115,90 @@ body{font-family:'DM Sans',sans-serif;background:var(--navy3);color:var(--white)
 </nav>
 <div class="main">
 
+
+<!-- ══ FATURAMENTO ══ -->
+<section class="section active" id="tab-fat">
+  <div class="section-label">Resultado consolidado — Jan a Nov 2026</div>
+  <div class="section-title">Faturamento — Jan a Nov 2026</div>
+
+  <div class="kpi-grid kpi-grid-3" style="margin-bottom:22px">
+    <div class="kpi cg"><div class="kpi-label">Receita Total Jan–Nov</div><div class="kpi-value gld">R$ 1.712.617,23</div><div class="kpi-sub">Dentatech + Cisos + Renan</div></div>
+    <div class="kpi cr"><div class="kpi-label">Despesas Operacionais</div><div class="kpi-value neg">R$ 1.472.857,55</div><div class="kpi-sub">Excl. repasses internos ao Renan</div></div>
+    <div class="kpi cgr"><div class="kpi-label">Resultado Líquido</div><div class="kpi-value pos">R$ 239.759,68</div><div class="kpi-sub">Jan–Nov 2026 · Média +R$ 21.796/mês</div></div>
+  </div>
+
+  <div class="ctx-card" style="margin-bottom:22px">
+    <p><strong>O que está incluído:</strong> receitas bancárias da Dentatech (serviços + aportes recebidos) + faturamento de trabalhos da Cisos. Despesas = pagamentos a fornecedores, pessoal, compras e custos fixos da Dentatech. <strong>Não inclui:</strong> Especialização (aba própria) · repasses internos ao Renan (Set R$11.225 · Out R$25.000 · Nov R$35.304,90).</p>
+  </div>
+
+  <div class="table-wrap">
+    <div class="twh">Resultado por mês — Jan a Nov 2026</div>
+    <table class="dt">
+      <thead>
+        <tr>
+          <th>Mês</th>
+          <th>Rec. Dentatech</th>
+          <th>Rec. Cisos</th>
+          <th>Rec. Total</th>
+          <th>Desp. Operacional</th>
+          <th>Resultado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Janeiro 2026</td><td class="pos">28.494,59</td><td class="pos">116.925,20</td><td class="pos">146.931,79</td><td class="neg">125.842,69</td><td class="pos">+21.089,10</td></tr>
+        <tr><td>Fevereiro 2026</td><td class="pos">41.896,25</td><td class="pos">73.336,40</td><td class="pos">115.448,65</td><td class="neg">103.098,97</td><td class="pos">+12.349,68</td></tr>
+        <tr><td>Março 2026</td><td class="pos">38.431,60</td><td class="pos">101.166,80</td><td class="pos">141.370,40</td><td class="neg">110.611,00</td><td class="pos">+30.759,40</td></tr>
+        <tr><td>Abril 2026</td><td class="pos">28.840,83</td><td class="pos">110.139,20</td><td class="pos">138.980,03</td><td class="neg">135.080,34</td><td class="pos">+3.899,69</td></tr>
+        <tr><td>Maio 2026</td><td class="pos">47.305,00</td><td class="pos">107.620,16</td><td class="pos">159.503,96</td><td class="neg">127.104,60</td><td class="pos">+32.399,36</td></tr>
+        <tr><td>Junho 2026</td><td class="pos">52.189,94</td><td class="pos">97.150,10</td><td class="pos">149.430,76</td><td class="neg">137.227,70</td><td class="pos">+12.203,06</td></tr>
+        <tr><td>Julho 2026</td><td class="pos">46.839,26</td><td class="pos">118.712,30</td><td class="pos">165.891,96</td><td class="neg">120.884,07</td><td class="pos">+45.007,89</td></tr>
+        <tr><td>Agosto 2026</td><td class="pos">40.155,68</td><td class="pos">110.189,06</td><td class="pos">157.571,74</td><td class="neg">154.486,91</td><td class="pos">+3.084,83</td></tr>
+        <tr><td>Setembro 2026</td><td class="pos">39.010,89</td><td class="pos">108.453,80</td><td class="pos">179.192,49</td><td class="neg">160.628,05</td><td class="pos">+18.564,44</td></tr>
+        <tr><td>Outubro 2026</td><td class="pos">36.052,06</td><td class="pos">94.522,08</td><td class="pos">153.057,72</td><td class="neg">147.003,71</td><td class="pos">+6.054,01</td></tr>
+        <tr><td>Novembro 2026</td><td class="pos">52.018,81</td><td class="pos">108.835,22</td><td class="pos">205.237,73</td><td class="neg">150.889,51</td><td class="pos">+54.348,22</td></tr>
+        <tr class="tr-total">
+          <td>TOTAL Jan–Nov</td>
+          <td class="pos">451.234,91</td>
+          <td class="pos">1.147.050,32</td>
+          <td class="pos">1.712.617,23</td>
+          <td class="neg">1.472.857,55</td>
+          <td class="pos">+239.759,68</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- KPIs por semestre -->
+  <div class="grid2" style="margin-bottom:22px">
+    <div class="table-wrap" style="margin-bottom:0">
+      <div class="twh">1º Semestre (Jan–Jun)</div>
+      <table class="dt">
+        <tbody>
+          <tr><td>Receita Total</td><td class="pos">R$ 851.665,59</td></tr>
+          <tr><td>Despesas</td><td class="neg">R$ 738.965,30</td></tr>
+          <tr class="tr-total"><td>Resultado</td><td class="pos">+R$ 112.700,29</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap" style="margin-bottom:0">
+      <div class="twh">2º Semestre (Jul–Nov)</div>
+      <table class="dt">
+        <tbody>
+          <tr><td>Receita Total</td><td class="pos">R$ 860.951,64</td></tr>
+          <tr><td>Despesas</td><td class="neg">R$ 733.892,25 ¹</td></tr>
+          <tr class="tr-total"><td>Resultado</td><td class="pos">+R$ 127.059,39</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="dt" style="font-size:.7rem;color:rgba(255,255,255,.3);margin-top:-16px;margin-bottom:22px;padding:0 4px">
+    ¹ Ago inclui fresadora R$28.000 (equipamento pontual)
+  </div>
+
+</section>
+
 <!-- ══ VISÃO GERAL ══ -->
-<section class="section active" id="tab-geral">
+<section class="section" id="tab-geral">
   <div class="section-label">Resumo consolidado</div>
   <div class="section-title">Visão Geral — Abr a Nov 2026</div>
   <div class="kpi-grid">
@@ -484,6 +567,23 @@ body{font-family:'DM Sans',sans-serif;background:var(--navy3);color:var(--white)
       </tbody>
     </table>
   </div>
+    <div class="table-wrap" style="margin-top:22px">
+      <div class="twh">Fluxo de Caixa — Especialização por Mês (Ago–Nov 2026)</div>
+      <table class="dt">
+        <thead><tr><th>Mês</th><th>Entradas</th><th>Invest. Cisos</th><th>GURU (Dentatech)</th><th>Invest. Renan</th><th>Pgto ao Renan</th><th>Saldo Mês</th></tr></thead>
+        <tbody>
+          <tr><td>Agosto 2026</td><td class="dim">—</td><td class="neg">30.511,01</td><td class="neg">2.568,00</td><td class="dim">—</td><td class="dim">—</td><td class="neg">-33.079,01</td></tr>
+          <tr class="tr-obs"><td colspan="7">↳ Obras: instalação elétrica, piso, forro, paredes, mão de obra</td></tr>
+          <tr><td>Setembro 2026</td><td class="pos">10.400,00</td><td class="neg">28.671,38</td><td class="neg">3.014,61</td><td class="neg">6.554,81</td><td class="neg">11.225,00</td><td class="neg">-39.065,80</td></tr>
+          <tr class="tr-obs"><td colspan="7">↳ 1ª parcela 8 dentistas × R$1.300 | Invest. Renan: obra paga diretamente | Pgto Renan: R$9.000 boleto + R$2.225 pix</td></tr>
+          <tr><td>Outubro 2026</td><td class="pos">10.400,00</td><td class="neg">25.195,95</td><td class="neg">3.014,61</td><td class="dim">—</td><td class="dim">—</td><td class="neg">-17.810,56</td></tr>
+          <tr class="tr-obs"><td colspan="7">↳ 2ª parcela 8 dentistas × R$1.300 | Invest. Cisos: móveis, equipamentos, material</td></tr>
+          <tr><td>Novembro 2026</td><td class="pos">10.400,00</td><td class="neg">2.889,10</td><td class="neg">3.014,61</td><td class="neg">377,43</td><td class="dim">—</td><td class="pos">4.118,86</td></tr>
+          <tr class="tr-obs"><td colspan="7">↳ 3ª parcela | Invest. Cisos: montagem cadeiras R$1.425 · TV R$654,90 · Ar cond R$784,20 · Lanche R$25 | Invest. Renan: aluguel martelete</td></tr>
+          <tr class="tr-total"><td>TOTAL</td><td class="pos">31.200,00</td><td class="neg">87.267,44</td><td class="neg">11.611,83</td><td class="neg">6.932,24</td><td class="neg">11.225,00</td><td class="neg">-85.836,51</td></tr>
+        </tbody>
+      </table>
+    </div>
 </section>
 
 <!-- ══ ENCONTRO DE CONTAS ══ -->
@@ -572,20 +672,3 @@ function showTab(name,btn){
 </script>
 </body>
 </html>
-    <div class="table-wrap" style="margin-top:22px">
-      <div class="twh">Fluxo de Caixa — Especialização por Mês (Ago–Nov 2026)</div>
-      <table class="dt">
-        <thead><tr><th>Mês</th><th>Entradas</th><th>Invest. Cisos</th><th>GURU (Dentatech)</th><th>Invest. Renan</th><th>Pgto ao Renan</th><th>Saldo Mês</th></tr></thead>
-        <tbody>
-          <tr><td>Agosto 2026</td><td class="dim">—</td><td class="neg">30.511,01</td><td class="neg">2.568,00</td><td class="dim">—</td><td class="dim">—</td><td class="neg">-33.079,01</td></tr>
-          <tr class="tr-obs"><td colspan="7">↳ Obras: instalação elétrica, piso, forro, paredes, mão de obra</td></tr>
-          <tr><td>Setembro 2026</td><td class="pos">10.400,00</td><td class="neg">28.671,38</td><td class="neg">3.014,61</td><td class="neg">6.554,81</td><td class="neg">11.225,00</td><td class="neg">-39.065,80</td></tr>
-          <tr class="tr-obs"><td colspan="7">↳ 1ª parcela 8 dentistas × R$1.300 | Invest. Renan: obra paga diretamente | Pgto Renan: R$9.000 boleto + R$2.225 pix</td></tr>
-          <tr><td>Outubro 2026</td><td class="pos">10.400,00</td><td class="neg">25.195,95</td><td class="neg">3.014,61</td><td class="dim">—</td><td class="dim">—</td><td class="neg">-17.810,56</td></tr>
-          <tr class="tr-obs"><td colspan="7">↳ 2ª parcela 8 dentistas × R$1.300 | Invest. Cisos: móveis, equipamentos, material</td></tr>
-          <tr><td>Novembro 2026</td><td class="pos">10.400,00</td><td class="neg">2.889,10</td><td class="neg">3.014,61</td><td class="neg">377,43</td><td class="dim">—</td><td class="pos">4.118,86</td></tr>
-          <tr class="tr-obs"><td colspan="7">↳ 3ª parcela | Invest. Cisos: montagem cadeiras R$1.425 · TV R$654,90 · Ar cond R$784,20 · Lanche R$25 | Invest. Renan: aluguel martelete</td></tr>
-          <tr class="tr-total"><td>TOTAL</td><td class="pos">31.200,00</td><td class="neg">87.267,44</td><td class="neg">11.611,83</td><td class="neg">6.932,24</td><td class="neg">11.225,00</td><td class="neg">-85.836,51</td></tr>
-        </tbody>
-      </table>
-    </div>
